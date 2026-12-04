@@ -291,7 +291,8 @@ function closePanel() { $('overlay').classList.remove('show'); }
 
 if (!Array.isArray(save.vowels) || allowed().length < ROUND) save.vowels = VOWELS.map(v => v.k);
 save.level = Math.min(Math.max(save.level | 0, 0), LEVELS.length - 1);
-store();
+// no store() here: changing the saved copy at startup makes the cloud sync reload the page forever
+$('albumCount').textContent = Object.keys(save.album).length + '/' + WORDS.length;
 startRound();
 </script>
 <script src="../effects/gamepad-ui.js"></script>
