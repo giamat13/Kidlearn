@@ -54,6 +54,11 @@
   .sticker { background: #f4efff; border-radius: 14px; padding: 6px 2px; font-size: 2rem; }
   .sticker small { display: block; font-size: .85rem; font-weight: 700; }
   .sticker.locked { filter: grayscale(1); opacity: .25; }
+  .vowels label { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; padding: 8px 12px; margin: 6px 0; background: #f4efff; border-radius: 14px; cursor: pointer; text-align: right; }
+  .vowels input { width: 24px; height: 24px; }
+  .vowels b { font-size: 1.8rem; min-width: 90px; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .choice svg, .sticker svg, .fly svg { width: 1em; height: 1em; vertical-align: middle; }
   .fly { position: fixed; pointer-events: none; font-size: 2rem; z-index: 60; animation: fly 1.3s ease-out forwards; }
   @keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(360deg); opacity: 0; } }
 </style>
@@ -62,6 +67,7 @@
 <div class="wrap">
   <header>
     <a href="../index.html" data-gamepad-back class="back">← חזור</a>
+    <button class="album-btn" onclick="showVowels()">⚙️ נִקּוּד</button>
     <button class="album-btn" onclick="showAlbum()">📒 האוסף שלי <span id="albumCount">0</span></button>
   </header>
   <h1>📖 קוראים ובוחרים</h1>
@@ -87,7 +93,7 @@
 <script>window.KidLearn && (KidLearn.init(), KidLearn.watchKeys(['wordEmojiGame']));</script>
 <script src="../shared/kidlearn-wallet.js"></script>
 <script>
-// [word with nikud, emoji]
+// [word with nikud, emoji or inline '<svg viewBox="0 0 100 100">…</svg>' when no emoji fits]
 const WORDS = [
   ['לֵב','❤️'],['דָּג','🐟'],['סוּס','🐴'],['פִּיל','🐘'],['עֵץ','🌳'],['יָד','✋'],['אַף','👃'],['קוֹף','🐒'],
   ['צָב','🐢'],['דֹּב','🐻'],['אֵשׁ','🔥'],['יָם','🌊'],['הַר','⛰️'],['תּוּת','🍓'],['נֵר','🕯️'],['טִיל','🚀'],
@@ -107,11 +113,22 @@ const letters = w => w.replace(/[֑-ׇ]/g, '');
 const LEVELS = [
   { max: 3, opts: 2 }, { max: 3, opts: 3 }, { max: 4, opts: 3 }, { max: 5, opts: 4 }, { max: 99, opts: 4 }, { max: 99, opts: 6 },
 ];
+// vowel groups the parent can turn on/off; a word is shown only if all its vowels are on
+const VOWELS = [
+  { k: 'a', show: 'בַּ בָּ', name: 'פַּתָּח וְקָמָץ', re: /[ֲַָׇ]/ },
+  { k: 'e', show: 'בֵּ בֶּ', name: 'צֵירֵי וְסֶגּוֹל', re: /[ֱֵֶ]/ },
+  { k: 'i', show: 'בִּ', name: 'חִירִיק', re: /[ִ]/ },
+  { k: 'o', show: 'בֹּ בּוֹ', name: 'חוֹלָם', re: /[ֳֹֺ]/ },
+  { k: 'u', show: 'בֻּ בּוּ', name: 'קֻבּוּץ וְשׁוּרוּק', re: /[ֻ]|וּ(?![ְ-ׇֻ])/ },
+  { k: 's', show: 'בְּ', name: 'שְׁוָא', re: /[ְ]/ },
+];
+const wordOk = (w, on) => VOWELS.every(v => on.includes(v.k) || !v.re.test(w[0].replace(/וּ(?=[ְ-ׇֻ])/g, 'ו')));
+const allowed = () => WORDS.filter(w => wordOk(w, save.vowels));
 const ROUND = 5, KEY = 'wordEmojiGame';
 const PRAISE = ['יוֹפִי!', 'מְעֻלֶּה!', 'אַלּוּף!', 'וָאוּ!', 'קָרָאתָ נָכוֹן!', 'כׇּל הַכָּבוֹד!'];
 const TRY = ['כִּמְעַט! נַסֵּה שׁוּב 💪', 'עוֹד נִסָּיוֹן, אַתָּה יָכוֹל!', 'לֹא נוֹרָא, בּוֹא נְנַסֶּה שׁוּב 😊'];
 
-let save = { level: 0, album: {} };
+let save = { level: 0, album: {}, vowels: VOWELS.map(v => v.k) };
 try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 let round = [], idx = 0, stars = 0, misses = 0, current = null, recent = [];
 
@@ -147,7 +164,7 @@ function say(text) {
 function burst(emoji, n = 14) {
   for (let i = 0; i < n; i++) {
     const s = document.createElement('div');
-    s.className = 'fly'; s.textContent = emoji;
+    s.className = 'fly'; s.innerHTML = emoji;
     s.style.left = innerWidth / 2 + 'px'; s.style.top = innerHeight / 2 + 'px';
     s.style.setProperty('--dx', (Math.random() - .5) * innerWidth + 'px');
     s.style.setProperty('--dy', (Math.random() - .5) * innerHeight + 'px');
@@ -158,14 +175,17 @@ function burst(emoji, n = 14) {
 function pool() {
   const L = LEVELS[save.level];
   const prev = save.level ? LEVELS[save.level - 1].max : 0;
-  let p = WORDS.filter(w => letters(w[0]).length <= L.max);
+  const all = allowed();
+  let p = all.filter(w => letters(w[0]).length <= L.max);
+  if (p.length < ROUND) return all; // few words with these vowels: ignore the length limit
   // prefer words new to this level, but keep easier ones in the mix
   const fresh = p.filter(w => letters(w[0]).length > prev);
   return fresh.length >= ROUND ? shuffle(fresh).slice(0, 3).concat(shuffle(p).slice(0, 4)) : p;
 }
 
 function startRound() {
-  const p = shuffle(pool().filter(w => !recent.includes(w[0])));
+  let p = shuffle(pool().filter(w => !recent.includes(w[0])));
+  if (p.length < ROUND) p = shuffle(pool());
   round = [...new Map(p.map(w => [w[0], w])).values()].slice(0, ROUND);
   recent = round.map(w => w[0]);
   idx = 0; stars = 0;
@@ -193,7 +213,7 @@ function next() {
   box.innerHTML = '';
   opts.forEach(o => {
     const b = document.createElement('button');
-    b.className = 'choice'; b.textContent = o[1];
+    b.className = 'choice'; b.innerHTML = o[1]; // emoji or inline <svg>
     b.onclick = () => choose(b, o);
     box.appendChild(b);
   });
@@ -248,8 +268,28 @@ function showAlbum() {
     <button class="btn" onclick="closePanel(); if (idx >= ROUND) startRound()">חֲזָרָה לַמִּשְׂחָק</button>`;
   $('overlay').classList.add('show');
 }
+function showVowels() {
+  $('panel').innerHTML = `<h2>⚙️ אֵיזֶה נִקּוּד לְהַצִּיג?</h2>
+    <p>יוּצְגוּ רַק מִלִּים עִם הַנִּקּוּד שֶׁנִּבְחַר</p>
+    <div class="vowels">${VOWELS.map(v => `<label><input type="checkbox" value="${v.k}" ${save.vowels.includes(v.k) ? 'checked' : ''} onchange="countVowels()"><b>${v.show}</b>${v.name}</label>`).join('')}</div>
+    <p id="vowelCount"></p>
+    <button class="btn" id="vowelSave" onclick="saveVowels()">שְׁמִירָה</button>`;
+  countVowels();
+  $('overlay').classList.add('show');
+}
+const checkedVowels = () => [...document.querySelectorAll('.vowels input:checked')].map(i => i.value);
+function countVowels() {
+  const n = WORDS.filter(w => wordOk(w, checkedVowels())).length;
+  $('vowelCount').textContent = n >= ROUND ? `${n} מִלִּים` : `רַק ${n} מִלִּים — צָרִיךְ לְפָחוֹת ${ROUND}. בַּחֲרוּ עוֹד נִקּוּד`;
+  $('vowelSave').disabled = n < ROUND;
+}
+function saveVowels() {
+  save.vowels = checkedVowels(); recent = [];
+  store(); closePanel(); startRound();
+}
 function closePanel() { $('overlay').classList.remove('show'); }
 
+if (!Array.isArray(save.vowels) || allowed().length < ROUND) save.vowels = VOWELS.map(v => v.k);
 save.level = Math.min(Math.max(save.level | 0, 0), LEVELS.length - 1);
 store();
 startRound();
