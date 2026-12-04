@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>קוראים ובוחרים</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif; direction: rtl; min-height: 100vh;
+    background: linear-gradient(160deg, #ffecd2, #fcb69f 45%, #a1c4fd); color: #3b2a5a;
+    display: flex; justify-content: center; padding: 16px;
+  }
+  .wrap { width: 100%; max-width: 620px; text-align: center; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .back { text-decoration: none; background: #fff; color: #6b4bb8; padding: 8px 14px; border-radius: 14px; font-weight: 700; box-shadow: 0 3px 0 #d9c8ff; }
+  .album-btn { border: 0; background: #fff; color: #6b4bb8; padding: 8px 14px; border-radius: 14px; font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 0 3px 0 #d9c8ff; }
+  h1 { font-size: 1.6rem; margin: 6px 0 10px; color: #fff; text-shadow: 0 2px 0 #b06ab3; }
+  .level { display: inline-block; background: #6b4bb8; color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; margin-bottom: 10px; }
+  .stars { font-size: 2rem; letter-spacing: 6px; min-height: 2.6rem; }
+  .stars span { opacity: .25; transition: opacity .3s, transform .3s; display: inline-block; }
+  .stars span.on { opacity: 1; transform: scale(1.2); }
+  .card {
+    background: #fff; border-radius: 28px; padding: 22px 16px 26px; margin-top: 10px;
+    box-shadow: 0 10px 0 rgba(107,75,184,.25); position: relative;
+  }
+  .card.golden { background: linear-gradient(135deg, #fff8d6, #ffe27a); box-shadow: 0 10px 0 #e0b400; }
+  .golden-tag { display: none; font-weight: 800; color: #b07d00; margin-bottom: 6px; }
+  .card.golden .golden-tag { display: block; }
+  .word { font-size: clamp(3rem, 14vw, 5.5rem); font-weight: 800; line-height: 1.3; color: #3b2a5a; }
+  .hear { visibility: hidden; border: 0; background: #e9ddff; border-radius: 50%; width: 52px; height: 52px; font-size: 1.6rem; cursor: pointer; margin: 4px auto 0; display: block; }
+  .hear.show { visibility: visible; }
+  .choices { display: grid; gap: 14px; margin-top: 18px; grid-template-columns: repeat(3, 1fr); }
+  .choices.n2 { grid-template-columns: repeat(2, 1fr); }
+  .choice {
+    border: 0; background: #f4efff; border-radius: 22px; font-size: clamp(2.8rem, 13vw, 4.2rem);
+    padding: 14px 0; cursor: pointer; box-shadow: 0 6px 0 #d9c8ff; transition: transform .1s, opacity .3s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .choice:active { transform: translateY(4px); box-shadow: 0 2px 0 #d9c8ff; }
+  .choice.right { background: #c8f7dc; box-shadow: 0 6px 0 #6fd49a; animation: pop .5s; }
+  .choice.wrong { animation: shake .4s; opacity: .3; pointer-events: none; }
+  .msg { min-height: 2.2rem; font-size: 1.4rem; font-weight: 800; margin-top: 14px; color: #6b4bb8; }
+  @keyframes pop { 50% { transform: scale(1.25) rotate(-6deg); } }
+  @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .overlay { position: fixed; inset: 0; background: rgba(59,42,90,.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .overlay.show { display: flex; }
+  .panel { background: #fff; border-radius: 28px; padding: 24px; max-width: 520px; width: 100%; max-height: 90vh; overflow: auto; }
+  .panel h2 { font-size: 1.8rem; margin-bottom: 8px; }
+  .panel p { font-size: 1.2rem; margin-bottom: 12px; }
+  .big-emoji { font-size: 4rem; animation: pop .8s; }
+  .btn { border: 0; background: #ff7aa8; color: #fff; font-size: 1.3rem; font-weight: 800; border-radius: 18px; padding: 12px 26px; cursor: pointer; box-shadow: 0 5px 0 #d94f80; margin: 6px; }
+  .album { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 8px; margin: 12px 0; }
+  .sticker { background: #f4efff; border-radius: 14px; padding: 6px 2px; font-size: 2rem; }
+  .sticker small { display: block; font-size: .85rem; font-weight: 700; }
+  .sticker.locked { filter: grayscale(1); opacity: .25; }
+  .fly { position: fixed; pointer-events: none; font-size: 2rem; z-index: 60; animation: fly 1.3s ease-out forwards; }
+  @keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(360deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="../index.html" data-gamepad-back class="back">← חזור</a>
+    <button class="album-btn" onclick="showAlbum()">📒 האוסף שלי <span id="albumCount">0</span></button>
+  </header>
+  <h1>📖 קוראים ובוחרים</h1>
+  <div class="level" id="levelTag">שלב 1</div>
+  <div class="stars" id="stars"></div>
+  <div class="card" id="card">
+    <div class="golden-tag">✨ מילת זהב! מדבקה נוצצת ✨</div>
+    <div class="word" id="word"></div>
+    <button class="hear" id="hear" onclick="say(current.w)" aria-label="להקשיב למילה">🔊</button>
+    <div class="choices" id="choices"></div>
+    <div class="msg" id="msg">קְרָא אֶת הַמִּלָּה וּלְחַץ עַל הַצִּיּוּר!</div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="panel" id="panel"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../shared/kidlearn-firebase-config.js"></script>
+<script src="../shared/kidlearn-cloud.js"></script>
+<script src="../shared/kidlearn-widget.js"></script>
+<script>window.KidLearn && (KidLearn.init(), KidLearn.watchKeys(['wordEmojiGame']));</script>
+<script src="../shared/kidlearn-wallet.js"></script>
+<script>
+// [word with nikud, emoji]
+const WORDS = [
+  ['לֵב','❤️'],['דָּג','🐟'],['סוּס','🐴'],['פִּיל','🐘'],['עֵץ','🌳'],['יָד','✋'],['אַף','👃'],['קוֹף','🐒'],
+  ['צָב','🐢'],['דֹּב','🐻'],['אֵשׁ','🔥'],['יָם','🌊'],['הַר','⛰️'],['תּוּת','🍓'],['נֵר','🕯️'],['טִיל','🚀'],
+  ['תֹּף','🥁'],['בַּיִת','🏠'],['עַיִן','👁️'],['מַיִם','💧'],['גֶּזֶר','🥕'],['פָּרָה','🐄'],['כֶּלֶב','🐶'],['שֶׁמֶשׁ','☀️'],
+  ['יָרֵחַ','🌙'],['פֶּרַח','🌸'],['סֵפֶר','📖'],['עוּגָה','🎂'],['מָטוֹס','✈️'],['סִירָה','⛵'],['שָׁעוֹן','⏰'],['נַעַל','👟'],
+  ['כּוֹבַע','🧢'],['אַרְיֵה','🦁'],['גֶּשֶׁם','🌧️'],['עָנָן','☁️'],['חָלָב','🥛'],['לֶחֶם','🍞'],['בֵּיצָה','🥚'],['כֶּתֶר','👑'],
+  ['שֶׁלֶג','❄️'],['קֶשֶׁת','🌈'],['זְאֵב','🐺'],['גָּמָל','🐫'],['נָחָשׁ','🐍'],['כִּסֵּא','🪑'],['מִטָּה','🛏️'],['חָתוּל','🐱'],
+  ['כַּדּוּר','⚽'],['כּוֹכָב','⭐'],['בָּלוֹן','🎈'],['פִּיצָה','🍕'],['תִּירָס','🌽'],['אַרְנָב','🐰'],['שׁוּעָל','🦊'],['חֲזִיר','🐷'],
+  ['תַּפּוּחַ','🍎'],['בָּנָנָה','🍌'],['גְּלִידָה','🍦'],['מַתָּנָה','🎁'],['פַּרְפַּר','🦋'],['דְּבוֹרָה','🐝'],['לִימוֹן','🍋'],['עֲנָבִים','🍇'],
+  ['עַכְבָּר','🐭'],['כִּבְשָׂה','🐑'],['זֶבְּרָה','🦓'],['רוֹבּוֹט','🤖'],['מַסּוֹק','🚁'],['מַגְנֵט','🧲'],['תִּינוֹק','👶'],['שִׂמְלָה','👗'],
+  ['מְכוֹנִית','🚗'],['רַכֶּבֶת','🚂'],['מַפְתֵּחַ','🔑'],['שַׁבְּלוּל','🐌'],['יַנְשׁוּף','🦉'],['תַּמְנוּן','🐙'],['כָּרִישׁ','🦈'],['גִּיטָרָה','🎸'],
+  ['אֲבַטִּיחַ','🍉'],['שׁוֹקוֹלָד','🍫'],['עוּגִיָּה','🍪'],['מַטְרִיָּה','☂️'],['פִּנְגְּוִין','🐧'],['צְפַרְדֵּעַ','🐸'],['לִוְיָתָן','🐳'],['דִּינוֹזָאוּר','🦖'],
+  ['אוֹפַנַּיִם','🚲'],['פַּעֲמוֹן','🔔'],['מִשְׁקָפַיִם','👓'],['טֵלֵפוֹן','📱'],['אוֹטוֹבּוּס','🚌'],['תַּרְנְגוֹל','🐓'],
+];
+const letters = w => w.replace(/[֑-ׇ]/g, '');
+// Level 1-2: short words, few pictures. Higher: longer words, more pictures, look-alike distractors.
+const LEVELS = [
+  { max: 3, opts: 2 }, { max: 3, opts: 3 }, { max: 4, opts: 3 }, { max: 5, opts: 4 }, { max: 99, opts: 4 }, { max: 99, opts: 6 },
+];
+const ROUND = 5, KEY = 'wordEmojiGame';
+const PRAISE = ['יוֹפִי!', 'מְעֻלֶּה!', 'אַלּוּף!', 'וָאוּ!', 'קָרָאתָ נָכוֹן!', 'כׇּל הַכָּבוֹד!'];
+const TRY = ['כִּמְעַט! נַסֵּה שׁוּב 💪', 'עוֹד נִסָּיוֹן, אַתָּה יָכוֹל!', 'לֹא נוֹרָא, בּוֹא נְנַסֶּה שׁוּב 😊'];
+
+let save = { level: 0, album: {} };
+try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+let round = [], idx = 0, stars = 0, misses = 0, current = null, recent = [];
+
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+
+function store() {
+  localStorage.setItem(KEY, JSON.stringify(save));
+  if (window.KidLearn) KidLearn.pushLocalStorageKey(KEY).catch(() => {});
+  $('albumCount').textContent = Object.keys(save.album).length + '/' + WORDS.length;
+}
+
+const sfxLevel = new Audio('../effects/newlevel.mp3');
+const sfxDone = new Audio('../effects/Confetti.mp3');
+function play(a) { try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {} }
+let ctx;
+function ding(ok) { // tiny generated tone, no file needed
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+    o.frequency.setValueAtTime(ok ? 660 : 220, t);
+    if (ok) o.frequency.setValueAtTime(990, t + 0.1);
+    g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.35);
+  } catch (e) {}
+}
+function say(text) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(letters(text)); u.lang = 'he-IL'; u.rate = 0.8;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function burst(emoji, n = 14) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('div');
+    s.className = 'fly'; s.textContent = emoji;
+    s.style.left = innerWidth / 2 + 'px'; s.style.top = innerHeight / 2 + 'px';
+    s.style.setProperty('--dx', (Math.random() - .5) * innerWidth + 'px');
+    s.style.setProperty('--dy', (Math.random() - .5) * innerHeight + 'px');
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1300);
+  }
+}
+
+function pool() {
+  const L = LEVELS[save.level];
+  const prev = save.level ? LEVELS[save.level - 1].max : 0;
+  let p = WORDS.filter(w => letters(w[0]).length <= L.max);
+  // prefer words new to this level, but keep easier ones in the mix
+  const fresh = p.filter(w => letters(w[0]).length > prev);
+  return fresh.length >= ROUND ? shuffle(fresh).slice(0, 3).concat(shuffle(p).slice(0, 4)) : p;
+}
+
+function startRound() {
+  const p = shuffle(pool().filter(w => !recent.includes(w[0])));
+  round = [...new Map(p.map(w => [w[0], w])).values()].slice(0, ROUND);
+  recent = round.map(w => w[0]);
+  idx = 0; stars = 0;
+  $('levelTag').textContent = 'שלב ' + (save.level + 1);
+  next();
+}
+
+function next() {
+  $('stars').innerHTML = Array.from({ length: ROUND }, (_, i) => `<span class="${i < stars ? 'on' : ''}">⭐</span>`).join('');
+  if (idx >= ROUND) return endRound();
+  current = round[idx]; misses = 0;
+  const L = LEVELS[save.level];
+  // look-alike distractors (same first letter or same length) make the child read the whole word
+  const others = shuffle(WORDS.filter(w => w[0] !== current[0]));
+  const near = others.filter(w => save.level >= 3 && (letters(w[0])[0] === letters(current[0])[0] || letters(w[0]).length === letters(current[0]).length));
+  const opts = shuffle([current, ...[...new Set([...near, ...others])].slice(0, L.opts - 1)]);
+  const golden = Math.random() < 0.2;
+  current.golden = golden;
+  $('card').classList.toggle('golden', golden);
+  $('word').textContent = current[0];
+  $('hear').classList.remove('show');
+  $('msg').textContent = 'קְרָא אֶת הַמִּלָּה וּלְחַץ עַל הַצִּיּוּר!';
+  const box = $('choices');
+  box.className = 'choices' + (opts.length === 2 || opts.length === 4 ? ' n2' : '');
+  box.innerHTML = '';
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'choice'; b.textContent = o[1];
+    b.onclick = () => choose(b, o);
+    box.appendChild(b);
+  });
+}
+
+function choose(btn, o) {
+  if (o !== current) {
+    misses++; ding(false); btn.classList.add('wrong');
+    $('msg').textContent = pick(TRY);
+    $('hear').classList.add('show'); // help appears only after a try, so the child reads first
+    return;
+  }
+  ding(true); btn.classList.add('right');
+  document.querySelectorAll('.choice').forEach(b => b.disabled = true);
+  say(current[0]);
+  if (!misses) stars++;
+  const isNew = !save.album[current[0]];
+  save.album[current[0]] = Math.max(save.album[current[0]] || 0, current.golden ? 2 : 1);
+  store();
+  $('msg').textContent = pick(PRAISE) + (isNew ? ' 🆕 מַדְבֵּקָה חֲדָשָׁה!' : '');
+  burst(current.golden ? '✨' : current[1], current.golden ? 20 : 8);
+  if (current.golden && window.KidLearnWallet) KidLearnWallet.earn(1, { reason: 'מילת זהב' });
+  idx++;
+  setTimeout(next, 1300);
+}
+
+function endRound() {
+  const up = stars >= 4 && save.level < LEVELS.length - 1;
+  const down = stars <= 1 && save.level > 0; // drop quietly so it never feels too hard
+  if (up) save.level++;
+  if (down) save.level--;
+  store();
+  if (window.KidLearnWallet) KidLearnWallet.earn(stars === ROUND ? 5 : 2, { reason: 'סיום סבב' });
+  if (up) { play(sfxLevel); burst('🎉', 26); } else { play(sfxDone); burst('⭐', 12); }
+  $('panel').innerHTML = `
+    <div class="big-emoji">${up ? '🏆' : stars >= 3 ? '🌟' : '😊'}</div>
+    <h2>${up ? 'עָלִיתָ שָׁלָב!' : 'סִיַּמְתָּ סְבָב!'}</h2>
+    <p>${'⭐'.repeat(stars) || '💪'} ${stars === ROUND ? 'מֻשְׁלָם!' : ''}</p>
+    <p>אַסְפְתָּ ${Object.keys(save.album).length} מִתּוֹךְ ${WORDS.length} מַדְבֵּקוֹת</p>
+    <button class="btn" onclick="closePanel(); startRound()">עוֹד סְבָב! ▶️</button>
+    <button class="btn" style="background:#8c6ce0;box-shadow:0 5px 0 #6b4bb8" onclick="showAlbum()">📒 הָאוֹסֶף</button>`;
+  $('overlay').classList.add('show');
+}
+
+function showAlbum() {
+  $('panel').innerHTML = `<h2>📒 הָאוֹסֶף שֶׁלִּי</h2>
+    <p>${Object.keys(save.album).length} / ${WORDS.length} — כָּל מִלָּה שֶׁקּוֹרְאִים הִיא מַדְבֵּקָה!</p>
+    <div class="album">${WORDS.map(w => {
+      const got = save.album[w[0]];
+      return `<div class="sticker ${got ? '' : 'locked'}" ${got === 2 ? 'style="background:#ffe27a"' : ''}>${w[1]}<small>${got ? w[0] : '?'}</small></div>`;
+    }).join('')}</div>
+    <button class="btn" onclick="closePanel(); if (idx >= ROUND) startRound()">חֲזָרָה לַמִּשְׂחָק</button>`;
+  $('overlay').classList.add('show');
+}
+function closePanel() { $('overlay').classList.remove('show'); }
+
+save.level = Math.min(Math.max(save.level | 0, 0), LEVELS.length - 1);
+store();
+startRound();
+</script>
+<script src="../effects/gamepad-ui.js"></script>
+</body>
+</html>

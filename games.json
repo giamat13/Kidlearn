@@ -591,6 +591,26 @@
       ]
     },
     {
+      "id": "word-emoji-game",
+      "title": "קוראים ובוחרים",
+      "description": "קוראים מילה ולוחצים על הציור הנכון. אוספים מדבקות!",
+      "icon": "❤️",
+      "url": "word-emoji-game/index.html",
+      "devices": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "categories": [
+        "he",
+        "games"
+      ],
+      "grade": [
+        "kindergarten",
+        "first"
+      ]
+    },
+    {
       "id": "letters-game-gan-chova",
       "title": "משחק האותיות",
       "description": "בואו ללמוד את אותיות הא-ב בדרך מהנה!",
@@ -719,6 +739,24 @@
         "mobile",
         "tablet",
         "desktop"
+      ]
+    },
+    {
+      "id": "word-emoji-game-gan-chova",
+      "title": "קוראים ובוחרים",
+      "description": "קוראים מילה ולוחצים על הציור הנכון. אוספים מדבקות!",
+      "icon": "❤️",
+      "url": "word-emoji-game/index.html",
+      "devices": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "categories": [
+        "gan-chova"
+      ],
+      "grade": [
+        "kindergarten"
       ]
     },
     {
