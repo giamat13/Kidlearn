@@ -12,7 +12,7 @@ let answered = false;
 let hintUsed = false;
 let nextTimer = null;
 
-const HINT_COST = 4;    // מטבעות לרמז
+const HINT_COST = 2;    // מטבעות לרמז
 
 const $ = (id) => document.getElementById(id);
 
@@ -105,7 +105,8 @@ function answer(btn) {
         score += POINTS;
         $('signBox').classList.add('ok');
         $('feedback').textContent = 'נכון! 🎉';
-        if (window.KidLearnWallet) KidLearnWallet.earn(KidLearnWallet.REWARDS.answer, { reason: 'מי גדול' });
+        // עד 10: גן, עד 20: כיתה א', עד 100: כיתה ב'. מתחת לכיתה של הילד אין כסף
+        if (window.KidLearnWallet) KidLearnWallet.reward(1, { 10: 'kindergarten', 20: 'first', 100: 'second' }[maxN], { reason: 'מי גדול' });
     } else {
         btn.classList.add('wrong');
         $('signBox').classList.add('bad');

@@ -35,6 +35,9 @@
     return W.spend(cost);
   }
   function earn(n, reason) { if (W) W.earn(n, { reason, silent: true }); }
+  // כסף ממשחק (לא החזרים): רק עד כיתה ד', כמו העיר. מחזיר כמה שולם
+  function play(n, reason) { return W ? W.reward(n, 'fourth', { reason, silent: true, play: true }) : 0; }
+  const got = (n) => n > 0 ? ` קיבלתם ${n} 🪙` : '';
 
   // ---------- תלת-ממד ----------
   const PEN = 5, GAP = 5.6, SIDE = 4.1;
@@ -399,7 +402,7 @@
       if (deleteMode && p.type !== 'escape') { if (p.type === 'pen') deletePen(p.id); else say('מצב מחיקה: לחצו על מתחם כדי למחוק אותו עם כל החיות שבו'); return; }
       if (p.type === 'escape' && runner) {
         const a = L.ANIMAL_BY_ID[runner.id], coins = L.caughtOne(state);
-        earn(coins, 'תפסתם חיה שברחה');
+        play(coins, 'תפסתם חיה שברחה');
         h.point.y += 0.5;
         stage.burst(h.point, ['🎉', '❤️', '⭐'], 8, { size: 0.6, spread: 2.5 });
         dropRunner();
@@ -448,7 +451,7 @@
     let total = 0, count = 0;
     for (let i = 0; i < n; i++) { const r = L.sell(state, id); if (!r.ok) break; total += r.refund; count++; }
     if (!count) return say('אי אפשר למחוק את המתחם הזה');
-    earn(total, `מחקתם את מתחם ה${a.name}`);
+    play(total, `מחקתם את מתחם ה${a.name}`);   // דרך התקרה: גורים שנולדו בגן לא עלו כסף
     if (sel === id) sel = null;
     persist();
     say(`🗑️ מחקתם את מתחם ה${a.name} (${count} חיות). הוחזרו ${total} 🪙`);
@@ -581,9 +584,9 @@
       if (!confirm(`למכור את ה${a.name}? יוחזר חצי מהמחיר.`)) return;
       const r = L.sell(state, id);
       if (!r.ok) return say(r.msg);
-      earn(r.refund, `מכרתם ${a.name}`);
+      const paid = play(r.refund, `מכרתם ${a.name}`);   // דרך התקרה: גורים שנולדו בגן לא עלו כסף
       persist();
-      say(`מכרתם ${a.name}. הוחזרו ${r.refund} 🪙`);
+      say(`מכרתם ${a.name}.${got(paid)}`);
     },
     feed() {
       const f = L.feed(state);
@@ -624,20 +627,20 @@
     claim(id) {
       const r = L.claimGoal(state, id);
       if (!r.ok) return say(r.msg);
-      earn(r.reward, 'משימה בגן החיות');
+      const paid = play(r.reward, 'משימה בגן החיות');
       persist();
-      say(`🎉 כל הכבוד! קיבלתם ${r.reward} 🪙`);
+      say(`🎉 כל הכבוד!${got(paid)}`);
     },
     ride(id) { rideAnimal(id); },
     safari() { safari(); },
     show() {
       const r = L.runShow(state, Date.now());
       if (!r.ok) return say(r.msg);
-      earn(r.tips, 'מופע חיות');
+      const paid = play(r.tips, 'מופע חיות');
       persist();
       showLeft = 8;
       if (stage) $('scene').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
-      say(`🎪 איזה מופע! המבקרים השאירו ${r.tips} 🪙`);
+      say(`🎪 איזה מופע!${got(paid)}`);
     },
     quiz() {
       if (L.quizWait(state, Date.now()) > 0) return;
@@ -647,7 +650,7 @@
     ans(id) {
       if (!quiz) return;
       const right = L.ANIMAL_BY_ID[quiz.answer];
-      if (id === quiz.answer) { earn(L.QUIZ_REWARD, 'חידון גן החיות'); quizMsg = `✅ נכון! זה ${right.icon} ${right.name}. קיבלתם ${L.QUIZ_REWARD} 🪙`; }
+      if (id === quiz.answer) { const paid = play(L.QUIZ_REWARD, 'חידון גן החיות'); quizMsg = `✅ נכון! זה ${right.icon} ${right.name}.${got(paid)}`; }
       else quizMsg = `לא הפעם. התשובה: ${right.icon} ${right.name}`;
       quiz = null;
       L.quizAnswered(state, Date.now());

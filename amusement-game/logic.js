@@ -23,6 +23,10 @@
   const ITEMS = RIDES.concat(STALLS);
   const ITEM_BY_ID = Object.fromEntries(ITEMS.map((r) => [r.id, r]));
   const RIDE_BY_ID = ITEM_BY_ID;
+  // כל המחירים והפרסים כאן מוכפלים ב-PRICE_SCALE, כדי שיתאימו לכסף שמשחקי הלמידה נותנים (1 לתשובה נכונה)
+  const PRICE_SCALE = 0.4;
+  const P = (p) => Math.max(1, Math.round(p * PRICE_SCALE));
+  ITEMS.forEach((r) => { r.price = P(r.price); });
   const START_COLS = 4;
   const START_ROWS = 3;
   const MAX_ROWS = 8;
@@ -87,7 +91,7 @@
   const stallKinds = (s) => new Set(Object.values(s.grid).filter((id) => ITEM_BY_ID[id].stall)).size;
   const brokenCount = (s) => Object.keys(s.broken).length;
   const freeCells = (s) => s.cols * s.rows - itemCount(s);
-  const expandCost = (s) => 50 * (s.rows - START_ROWS + 1);
+  const expandCost = (s) => P(50 * (s.rows - START_ROWS + 1));
   const inspectCost = (s) => 2 + Math.floor(rideCount(s) / 3);
   const spendMult = (s) => 1 + 0.1 * stallKinds(s);
   const rateMax = (s) => RATE_MAX + 0.3 * stallKinds(s);
@@ -242,7 +246,7 @@
     if (showWait(s, now) > 0) return { ok: false, msg: 'הזיקוקים עוד לא מוכנים' };
     s.showAt = now;
     s.shows++;
-    return { ok: true, tips: 2 + stars(s) };
+    return { ok: true, tips: P(2 + stars(s)) };
   }
 
   // משימות: כל אחת מזכה בפרס פעם אחת
@@ -259,6 +263,7 @@
     { id: 'stars5', icon: '🌟', text: 'פארק של חמישה כוכבים',       reward: 25, ok: (s) => stars(s) >= 5 },
     { id: 'kinds9', icon: '🏆', text: 'כל 9 סוגי המתקנים',          reward: 40, ok: (s) => kinds(s) >= RIDES.length },
   ];
+  GOALS.forEach((g) => { g.reward = P(g.reward); });
   const GOAL_BY_ID = Object.fromEntries(GOALS.map((g) => [g.id, g]));
   const goalState = (s, g) => (s.done.includes(g.id) ? 'done' : g.ok(s) ? 'ready' : 'open');
   const goalsReady = (s) => GOALS.filter((g) => goalState(s, g) === 'ready').length;

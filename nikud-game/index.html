@@ -553,7 +553,7 @@ const NIKUD = [
                 score += points;
                 streak++;
                 correctCount++;
-                window.KidLearnWallet && KidLearnWallet.earn(2, {reason: 'ניקוד נכון'});
+                window.KidLearnWallet && KidLearnWallet.reward(1, 'first', {reason: 'ניקוד נכון', flat: true});
                 fb.textContent = streak >= 3 ? `🔥 נכון! +${points} (רצף ${streak}!)` : `✓ נכון! +${points}`;
                 fb.className = 'feedback success';
                 if (streak % 3 === 0) launchConfetti();
@@ -584,8 +584,8 @@ const NIKUD = [
             const end = document.getElementById('endScreen');
             end.style.display = 'block';
 
-            if (correctCount === TOTAL_QUESTIONS) window.KidLearnWallet && KidLearnWallet.earn(15, {reason: 'סיבוב מושלם!'});
-            else if (correctCount >= 7) window.KidLearnWallet && KidLearnWallet.earn(5, {reason: 'סיום סיבוב'});
+            if (correctCount === TOTAL_QUESTIONS) window.KidLearnWallet && KidLearnWallet.reward(5, 'first', {reason: 'סיבוב מושלם!', flat: true});
+            else if (correctCount >= 7) window.KidLearnWallet && KidLearnWallet.reward(2, 'first', {reason: 'סיום סיבוב', flat: true});
             const pct = score / (TOTAL_QUESTIONS * 10);
             let emoji = '😊', title = 'כל הכבוד!', msg = '';
             if (pct >= 0.9) { emoji = '🏆'; title = 'מושלם!'; msg = 'ידע ניקוד מעולה!'; launchConfetti(); }

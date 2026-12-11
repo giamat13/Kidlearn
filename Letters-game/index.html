@@ -591,11 +591,10 @@
                     createPopText(clientX, clientY, "+10", "text-green-600");
                     
                     letterEl.remove();
-                    window.KidLearnWallet && KidLearnWallet.earn(1, {reason: 'אות נכונה'});
                     
                     if (targetCollected >= targetGoal) {
                         levelTransitioning = true; // הפעל את הדגל
-                        window.KidLearnWallet && KidLearnWallet.earn(5, {reason: 'סיימת סיבוב אותיות'});
+                        window.KidLearnWallet && KidLearnWallet.reward(3, 'first', {reason: 'סיימת סיבוב אותיות', flat: true});
                         setTimeout(() => { 
                             speak("כל הכבוד!"); 
                             nextLevel(); 

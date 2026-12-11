@@ -81,10 +81,11 @@
         // כסף Kidlearn: 2 מטבעות על כל דקה שנצפתה בפועל, תוך כדי הצפייה (דקה שדילגו עליה לא נספרת).
         // בונוס 10 בסוף הפרק אם סך הדילוגים עד 5 דקות (או אם אי אפשר למדוד). בלי משך לפרק: 45 בסוף.
         // כל דקה משולמת פעם אחת לכל פרק, והבונוס פעם אחת. פרק ששולם בגרסה הישנה (30 מטבעות) לא משלם שוב.
-        const COINS_PER_MINUTE = 2;
-        const END_BONUS = 10;
+        // watching is play money (daily play cap in the wallet) and only up to 2nd grade, the top grade of the series
+        const COINS_PER_MINUTE = 0;
+        const END_BONUS = 2;
         const MAX_SKIP_SECONDS = 300;
-        const NO_LENGTH_REWARD = 45;
+        const NO_LENGTH_REWARD = 2;
         const REWARD_KEY = 'kidlearn-series-rewarded';   // הגרסה הישנה: רשימת פרקים ששולמו
         const PROGRESS_KEY = 'kidlearn-series-progress'; // דקות שנצפו, דילוגים ובונוסים לכל פרק
         try { if (window.KidLearn) { KidLearn.init(); KidLearn.watchKeys([storeKey, REWARD_KEY, PROGRESS_KEY]); } } catch (e) { /* בלי ענן הסדרה ממשיכה במכשיר */ }
@@ -106,7 +107,7 @@
         }
 
         function award(amount, reason, silent) {
-            if (window.KidLearnWallet) KidLearnWallet.earn(amount, { reason, silent });
+            if (window.KidLearnWallet) KidLearnWallet.reward(amount, 'second', { reason, silent, play: true });
         }
 
         function currentId() { return videos[index] ? videos[index].id : ''; }

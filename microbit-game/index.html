@@ -321,9 +321,9 @@
     // Kidlearn money: a new program saved pays SAVE_REWARD, a program sent to the micro:bit pays SEND_REWARD.
     // Each program pays once for each of them, and the micro:bit pays at most DAILY_REWARD_CAP a day.
     const REWARD_KEY = 'kidlearn-microbit-rewards';   // which programs were paid, and today's total (kept in the account too)
-    const SAVE_REWARD = 5;
-    const SEND_REWARD = 40;
-    const DAILY_REWARD_CAP = 100;
+    const SAVE_REWARD = 1;
+    const SEND_REWARD = 3;
+    const DAILY_REWARD_CAP = 10;
 
     let scripts = [];        // the program: [{ event, actions: [...] }], each script runs once
     let selected = -1;       // the script the child is working on (-1 = none)
@@ -1395,7 +1395,7 @@
         r.today += amount;
         try { localStorage.setItem(REWARD_KEY, JSON.stringify(r)); } catch (e) { return; } // no record here, no money
         if (window.KidLearn) KidLearn.backupKey(REWARD_KEY);
-        KidLearnWallet.earn(amount, { reason: kind === 'save' ? 'שמרתם תוכנית' : 'שלחתם תוכנית למיקרוביט!' });
+        KidLearnWallet.reward(amount, 'sixth', { reason: kind === 'save' ? 'שמרתם תוכנית' : 'שלחתם תוכנית למיקרוביט!', flat: true });
     }
 
     function saveProgram() {

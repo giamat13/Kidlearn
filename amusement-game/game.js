@@ -34,6 +34,9 @@
     return W.spend(cost);
   }
   function earn(n, reason) { if (W) W.earn(n, { reason, silent: true }); }
+  // כסף ממשחק (לא החזרים): רק עד כיתה ד', כמו העיר. מחזיר כמה שולם
+  function play(n, reason) { return W ? W.reward(n, 'fourth', { reason, silent: true, play: true }) : 0; }
+  const got = (n) => n > 0 ? ` קיבלתם ${n} 🪙` : '';
 
   // ---------- תלת-ממד ----------
   const CELL = 6;
@@ -412,19 +415,19 @@
     show() {
       const r = L.runShow(state, Date.now());
       if (!r.ok) return say(r.msg);
-      earn(r.tips, 'מופע זיקוקים');
+      const paid = play(r.tips, 'מופע זיקוקים');
       persist();
       fireworks();
-      say(`🎆 איזה מופע! המבקרים השאירו ${r.tips} 🪙`);
+      say(`🎆 איזה מופע!${got(paid)}`);
     },
     mode(id) { L.setMode(state, id); persist(); },
     price(id) { L.setPrice(state, +id); persist(); },
     claim(id) {
       const r = L.claimGoal(state, id);
       if (!r.ok) return say(r.msg);
-      earn(r.reward, 'משימה בלונה פארק');
+      const paid = play(r.reward, 'משימה בלונה פארק');
       persist();
-      say(`🎉 כל הכבוד! קיבלתם ${r.reward} 🪙`);
+      say(`🎉 כל הכבוד!${got(paid)}`);
     },
   };
   document.querySelector('.container').addEventListener('click', (e) => {

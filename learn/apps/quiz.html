@@ -509,7 +509,7 @@
                 if (!paidQuestions.has(currentQuestionIdx)) {
                     paidQuestions.add(currentQuestionIdx);
                     if (currentQuestionAttempts === 0) firstTryCount++;
-                    window.KidLearnWallet && KidLearnWallet.earn(currentQuestionAttempts === 0 ? 2 : 1, { reason: 'תשובה נכונה' });
+                    if (currentQuestionAttempts === 0) window.KidLearnWallet && KidLearnWallet.reward(1, 'fourth', { reason: 'תשובה נכונה', flat: true });
                 }
                 score += (pts + bonus); document.getElementById('score-val').innerText = score; updateStreakUI();
                 showMessage(`יפה מאוד! (${pts}${bonus > 0 ? ' + ' + bonus : ''} נק') 🌟`, "#48bb78");
@@ -577,8 +577,9 @@
         function showEndScreen() { showScreen('end-screen');
             if (!endPaid && window.KidLearnWallet) {
                 endPaid = true;
-                if (paidQuestions.size >= 5) KidLearnWallet.earn(8, { reason: 'סיימת חידון' });
-                if (firstTryCount >= 10) KidLearnWallet.earn(10, { reason: 'חידון מושלם' });
+                // content up to 4th grade: from 5th grade on there is no money here
+                if (paidQuestions.size >= 5) KidLearnWallet.reward(3, 'fourth', { reason: 'סיימת חידון', flat: true });
+                if (firstTryCount >= 10) KidLearnWallet.reward(3, 'fourth', { reason: 'חידון מושלם', flat: true });
             }
             document.getElementById('final-score').innerText = score; document.getElementById('final-streak-msg').innerText = maxStreak >= 3 ? `רצף שיא: ${maxStreak} 🔥` : ""; }
 

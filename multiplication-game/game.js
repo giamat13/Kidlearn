@@ -96,21 +96,24 @@ function calcBasePoints(remaining) {
 }
 
 // --- כסף (לא נקודות) ---
-const COIN_BASE = 5;            // לכל תשובה נכונה
-const COIN_FAST_BONUS = 2;      // בונוס מהירות: עונים בתוך הזמן שמתאים לכיתה
-const COIN_STREAK_STEP = 3;     // כל 3 תשובות נכונות ברצף מוסיפות 1 לכל תשובה...
-const COIN_STREAK_MAX = 3;      // ...עד +3
+// כסף: 1 לתשובה נכונה, +1 אם ענו מהר (הזמן "המהיר" תלוי בכיתה)
 // כמה שניות לוקחת תשובה "מהירה", לפי כיתה. בכיתות הצעירות יש יותר זמן (הערכה, לכוונן לפי ניסיון)
 const FAST_SECONDS_BY_GRADE = { preschool: 20, kindergarten: 20, first: 15, second: 12, third: 10, fourth: 9, fifth: 8, sixth: 7, seventh: 6, eighth: 6, ninth: 5, tenth: 5, eleventh: 5, twelfth: 5 };
-const FAST_SECONDS_DEFAULT = 10;  // בלי כיתה מוגדרת (למשל לא מחוברים)
+const FAST_SECONDS_DEFAULT = 10;  // בלי כיתה מוגדרת
 
-// כמה מטבעות מקבלים על תשובה נכונה. נקרא אחרי שהרצף עודכן כולל התשובה הנוכחית
+// כיתה של הבחירה: רק ×2 ×5 ×10 זה כיתה ב', כל לוח אחר כיתה ג', כל הלוחות יחד כיתה ד'. מתחת לכיתה של הילד אין כסף
+function tablesGrade() {
+    if (selectedTables.length >= 9) return 'fourth';
+    return selectedTables.every(t => [2, 5, 10].includes(t)) ? 'second' : 'third';
+}
+function pay(amount, reason) {
+    return window.KidLearnWallet ? KidLearnWallet.reward(amount, tablesGrade(), { reason }) : 0;
+}
+
 function coinsForCorrect() {
-    const grade = (window.KidLearn && KidLearn.currentUser() || {}).grade;
+    const grade = window.KidLearnWallet && KidLearnWallet.childGrade();
     const fastSeconds = FAST_SECONDS_BY_GRADE[grade] || FAST_SECONDS_DEFAULT;
-    const fast = timeLeft >= QUESTION_TIME - fastSeconds;   // timeLeft יורד מ-30 לכיוון 0
-    const streakBonus = Math.min(COIN_STREAK_MAX, Math.floor(streak / COIN_STREAK_STEP));
-    return COIN_BASE + (fast ? COIN_FAST_BONUS : 0) + streakBonus;
+    return timeLeft >= QUESTION_TIME - fastSeconds ? 2 : 1;   // timeLeft יורד מ-30 לכיוון 0
 }
 
 // --- משחק ---
@@ -210,8 +213,7 @@ function handleAnswer(chosen, correct, btn) {
         correctCount++;
         showFeedback(true);
         showScorePopup(btn, '+' + pts);
-        // כסף: 5 לתשובה נכונה, + בונוס מהירות (לפי הכיתה), + בונוס רצף
-        window.KidLearnWallet && KidLearnWallet.earn(coinsForCorrect(), { reason: 'תשובה נכונה' });
+        pay(coinsForCorrect(), 'תשובה נכונה');
     } else {
         btn.classList.add('wrong');
         allBtns.forEach(b => {
@@ -291,10 +293,10 @@ function endGame() {
     const title = pct === 1 ? '🏆 מושלם!' : pct >= 0.8 ? '🌟 כל הכבוד!' : pct >= 0.6 ? '😊 יפה!' : '💪 נסה שוב!';
     document.getElementById('endTitle').textContent = title;
 
-    // סיום סיבוב: 5 על 6+ נכונות, 8 על 8+, 15 על סיבוב מושלם (+ בונוס קושי)
-    const roundBonus = correctCount >= 6 ? (selectedTables.length >= 6 ? 2 : 0) : 0;
-    const roundReward = pct === 1 ? 15 : correctCount >= 8 ? 8 : correctCount >= 6 ? 5 : 0;
-    if (roundReward > 0) window.KidLearnWallet && KidLearnWallet.earn(roundReward + roundBonus, { reason: pct === 1 ? 'סיבוב מושלם!' : 'סיימת סיבוב' });
+    // סיום סיבוב: 2 על 6+ נכונות, 3 על 8+, 5 על מושלם, +1 על 6 לוחות ומעלה
+    const roundReward = pct === 1 ? 5 : correctCount >= 8 ? 3 : correctCount >= 6 ? 2 : 0;
+    const roundBonus = selectedTables.length >= 6 ? 1 : 0;
+    if (roundReward > 0) pay(roundReward + roundBonus, pct === 1 ? 'סיבוב מושלם!' : 'סיימת סיבוב');
 
     document.getElementById('end-screen').style.display = 'block';
 }

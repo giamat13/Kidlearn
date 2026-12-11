@@ -6,22 +6,38 @@
 //
 // API (window.KidLearnWallet):
 //   balance()                     -> current balance (integer)
-//   earn(amount, {reason, silent}) -> adds money, shows a "+N" toast unless silent
+//   reward(amount, level, {reason, silent, play, flat}) -> THE way games pay. level = the grade the
+//                                   content belongs to (a key of GRADES). Applies the grade formula
+//                                   below, returns the coins actually paid.
+//   rewardOnce(id, amount, level, opts) -> like reward, but each id pays only once ever (synced)
+//   earn(amount, {reason, silent}) -> raw add with no rules: only refunds and money transfers
 //   spend(amount)                 -> true and deducts if affordable, otherwise false
 //   onChange(cb)                  -> cb(balance) now and after every change (also from other tabs / cloud)
 //   migrateLegacy(gameId, amount) -> one-time import of a game's old private coins
-//   REWARDS                       -> the reference economy, keep new games consistent with it
+//   REWARDS                       -> the price unit (city prices are built on it)
 //
-// Economy (so prices and rewards stay in proportion across games):
-//   a single correct answer / small success ........ 1-2
-//   finishing a short round / level ................. 5-10
-//   finishing a long game / hard level / perfect run  10-25
-//   cosmetic shop items cost roughly 3-10 answers (5-15), big themes 40-120.
+// Grade formula (reward):
+//   content below the child's grade ........ 0 (no money at all)
+//   content at the child's grade ........... amount
+//   1 grade above ×1.5, 2+ grades above ×2. Never boosted: play income, and flat (a game with no
+//   difficulty setting passes the top grade it is meant for, which is not harder content)
+//   no grade known (no login, no grade cookie) -> 0, with a "choose a class" message
+// Amounts (no daily cap: every game simply pays a small, sensible amount; money is meant to be hard):
+//   a single correct answer ........ 1
+//   finishing a round / level ...... 2-5, perfect round up to 8
+//   play (city, zoo, coloring, series) pays less than learning
+// Prices follow the same scale: a hint costs 2, a cheap item ~4-8 (a few minutes of answers),
+// big items and themes 20-60.
 (function () {
   const KEY = "kidlearn-wallet";
-  const REWARDS = { answer: 2, smallSuccess: 1, round: 8, level: 10, perfect: 20, create: 5 };
+  const REWARDS = { answer: 1, smallSuccess: 1, round: 3, level: 4, perfect: 8, create: 2 };
 
-  let state = { balance: 0, ops: 0, migrated: {} };
+  // Same keys as GRADES in kidlearn-cloud.js and the grade select on index.html.
+  const GRADES = [
+    "preschool", "kindergarten", "first", "second", "third", "fourth", "fifth",
+    "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth",
+  ];
+  let state = { balance: 0, ops: 0, migrated: {}, once: {} };
   const listeners = [];
   let pushTimer = null;
 
@@ -32,6 +48,7 @@
         balance: Math.max(0, Math.floor(+d.balance || 0)),
         ops: +d.ops || 0,
         migrated: d.migrated && typeof d.migrated === "object" ? d.migrated : {},
+        once: d.once && typeof d.once === "object" ? d.once : {},
       };
     } catch (e) { /* storage unavailable: in-memory only */ }
   }
@@ -63,6 +80,55 @@
     notify();
     if (!opts.silent) toast("+" + amount + " 💰 כסף Kidlearn" + (opts.reason ? " · " + opts.reason : ""));
     return state.balance;
+  }
+
+  function childGrade() {
+    const u = window.KidLearn && KidLearn.currentUser && KidLearn.currentUser();
+    if (u && u.grade) return u.grade;
+    const m = document.cookie.match(/(?:^|; )studentGrade=([^;]*)/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  // 0 = below the child's grade (no money), 1 = at grade, up to 2 above it
+  function gradeFactor(level, noBoost) {
+    const c = GRADES.indexOf(childGrade()), l = GRADES.indexOf(level);
+    if (c < 0 || l < 0) return 1;
+    if (l < c) return 0;
+    return noBoost ? 1 : Math.min(2, 1 + 0.5 * (l - c));
+  }
+
+  const noticeAt = {};
+  // automatic income (silent) repeats its notice at most every 10 minutes, the rest every minute
+  function notice(key, msg, silent) {
+    if (Date.now() - (noticeAt[key] || 0) < (silent ? 600000 : 60000)) return;
+    noticeAt[key] = Date.now();
+    toast(msg);
+  }
+
+  function reward(amount, level, opts) {
+    opts = opts || {};
+    const play = !!opts.play;
+    if (!childGrade()) {
+      // no grade = we can't tell easy from hard, so no money until a class is chosen
+      notice("nograde", "בחרו כיתה בדף הבית כדי להרוויח מטבעות 🪙", opts.silent);
+      return 0;
+    }
+    const f = gradeFactor(level, play || opts.flat);
+    if (f === 0) {
+      notice("easy" + level, "זה קל מדי לכיתה שלך, אין כאן כסף. נסו רמה קשה יותר 💪", opts.silent);
+      return 0;
+    }
+    const n = Math.floor((+amount || 0) * f);
+    if (n <= 0) return 0;
+    earn(n, opts);
+    return n;
+  }
+
+  function rewardOnce(id, amount, level, opts) {
+    if (state.once[id]) return 0;
+    const n = reward(amount, level, opts);
+    if (n > 0) { state.once[id] = 1; persist(); }
+    return n;
   }
 
   function spend(amount) {
@@ -144,6 +210,7 @@
           balance: Math.max(0, Math.floor(+remote.balance || 0)),
           ops: +remote.ops || 0,
           migrated: Object.assign({}, remote.migrated || {}, state.migrated),
+          once: Object.assign({}, remote.once || {}, state.once),
         };
         try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
         notify();
@@ -177,5 +244,5 @@
   else injectUI();
   hookCloud();
 
-  window.KidLearnWallet = { balance, earn, spend, onChange, migrateLegacy, toast, REWARDS };
+  window.KidLearnWallet = { balance, earn, reward, rewardOnce, gradeFactor, childGrade, GRADES, spend, onChange, migrateLegacy, toast, REWARDS };
 })();

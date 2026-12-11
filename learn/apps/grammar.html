@@ -715,7 +715,7 @@
             if (el) el.classList.add('correct');
             document.getElementById('feedback').innerText = "EXCELLENT! 🔥";
             document.getElementById('feedback').className = "h-10 font-bold text-green-500 text-xl animate-bounce";
-            window.KidLearnWallet && KidLearnWallet.earn(2, { reason: 'תשובה נכונה' });
+            window.KidLearnWallet && KidLearnWallet.reward(1, 'fourth', { reason: 'תשובה נכונה', flat: true });
             updateScoreUI(); showPostAnswerActions();
         }
 
@@ -766,8 +766,9 @@
             else {
                 document.getElementById('resultEmoji').innerText = "🏆"; document.getElementById('resultTitle').innerText = "Mission Accomplished!"; rank.innerText = "Rank: Grammar Master 👑";
                 if (window.KidLearnWallet && currentActiveQuestions.length >= 5) {
-                    KidLearnWallet.earn(8, { reason: 'סיימת סבב' });
-                    if (score === currentActiveQuestions.length * 10) KidLearnWallet.earn(10, { reason: 'סבב מושלם' });
+                    // content up to 4th grade: from 5th grade on there is no money here
+                    KidLearnWallet.reward(3, 'fourth', { reason: 'סיימת סבב', flat: true });
+                    if (score === currentActiveQuestions.length * 10) KidLearnWallet.reward(3, 'fourth', { reason: 'סבב מושלם', flat: true });
                 }
             }
         }

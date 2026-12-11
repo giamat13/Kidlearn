@@ -300,7 +300,7 @@ $('more').onclick=loadMore;
 const printedPics=new Set(); // reward each picture's first print only
 $('print').onclick=()=>{
   const u=$('pic').src;
-  if(u&&!printedPics.has(u)){ printedPics.add(u); window.KidLearnWallet&&KidLearnWallet.earn(3,{reason:'הדפסת דף צביעה'}); }
+  if(u&&!printedPics.has(u)){ printedPics.add(u); window.KidLearnWallet&&KidLearnWallet.reward(1,'third',{reason:'הדפסת דף צביעה',play:true}); }
   window.print();
 };
 </script>

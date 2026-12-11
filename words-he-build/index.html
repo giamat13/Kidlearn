@@ -669,8 +669,9 @@
             if (built === correct) {
                 if (rewardedWord !== currentWord) {
                     rewardedWord = currentWord;
-                    window.KidLearnWallet && KidLearnWallet.earn(currentDifficulty === 'easy' ? 1 : currentDifficulty === 'medium' ? 2 : 3, {reason: 'מילה נכונה'});
-                    if ((correctCount + 1) % 3 === 0) window.KidLearnWallet && KidLearnWallet.earn(5, {reason: 'שלוש מילים ברצף!', silent: true});
+                    // קל: גן, בינוני: כיתה א', קשה: כיתה ב'. מתחת לכיתה של הילד אין כסף
+                    window.KidLearnWallet && KidLearnWallet.reward(1, { easy: 'kindergarten', medium: 'first', hard: 'second' }[currentDifficulty], {reason: 'מילה נכונה'});
+                    if ((correctCount + 1) % 3 === 0) window.KidLearnWallet && KidLearnWallet.reward(1, { easy: 'kindergarten', medium: 'first', hard: 'second' }[currentDifficulty], {reason: 'שלוש מילים ברצף!', silent: true});
                 }
                 correctCount++;
                 totalPoints += calculatePoints();

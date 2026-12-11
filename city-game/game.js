@@ -41,9 +41,15 @@ const SPACE = {
 const LEVEL_MAX = 3;
 const LEVEL_MULT = [1, 1.5, 2];
 const GOOD_LEVEL = 70;                   // מעל הערך הזה במדד מקבלים פרס (פעם אחת)
-const TAX_CAP_MS = 3 * 60 * 60 * 1000;   // הכסף שנצבר כשהילד לא בעיר נעצר אחרי 3 שעות
+const TAX_CAP_MS = 30 * 60 * 1000;       // הכסף שנצבר כשהילד לא בעיר נעצר אחרי חצי שעה
 const TAX_MIN_AWAY_MS = 30 * 1000;       // פחות מזה לא נחשב "לא הייתם בעיר"
-const CITY_RATE_MAX = 9;                 // תקרה למטבעות בדקה: בערך 30% ממה שמשחקי הלימוד מכניסים
+const CITY_RATE_MAX = 0.5;               // תקרה למטבעות בדקה: עיר מלאה מביאה כמו תשובה נכונה אחת בשתי דקות
+const CITY_PAY = 0.15;                   // כל ההכנסה של העיר מוכפלת בזה: הכסף האמיתי בא מלמידה, לא מהעיר
+const CITY_GRADE = 'fourth';             // העיר מיועדת עד כיתה ד'. מעל זה היא לא מכניסה כסף
+// כל כסף שהעיר נותנת (מסים, אירועים, פרסים) עובר כאן: רק עד הכיתה של העיר
+function cityPay(amount, reason, silent) {
+    return W ? W.reward(amount, CITY_GRADE, { reason, silent, play: true }) : 0;
+}
 const TAX_KEY = 'kidlearn-city-tax';     // מתי הילד היה בעיר לאחרונה (במכשיר בלבד, מתעדכן כל כמה שניות)
 // אטרקציות: לכל סוג יש משחק משלו ומפתח שמירה משלו (נתונים לפי חלקה). הם לא מופיעים ב-games.json
 const ATTRACTIONS = {
@@ -57,7 +63,7 @@ let entranceC = 0;
 let entranceR = 1;
 
 const W = window.KidLearnWallet;
-const R = W ? W.REWARDS : { answer: 2, smallSuccess: 1, round: 8, level: 10, perfect: 20, create: 5 };
+const R = W ? W.REWARDS : { answer: 1, smallSuccess: 1, round: 3, level: 4, perfect: 8, create: 2 };
 // מחירי העיר הם מחירי הבסיס (בלי הנחה). הפרסים שהילד מקבל לא משתנים
 const PRICE_FACTOR = 1;
 const cheap = (p) => Math.max(1, Math.round(p * PRICE_FACTOR));
@@ -772,7 +778,7 @@ function cityIncome(m) {
     out.combo = comboCount() * COMBO_BONUS;
     const all = [m.env, m.happy, ...Object.values(m.extra)];
     if (all.every(x => x >= GOOD_LEVEL)) out.mult = ALL_GOOD_MULT;
-    out.total = Math.min(CITY_RATE_MAX, (out.base + out.tax + out.combo) * out.mult + out.attr);
+    out.total = Math.min(CITY_RATE_MAX, ((out.base + out.tax + out.combo) * out.mult + out.attr) * CITY_PAY);
     return out;
 }
 
@@ -806,11 +812,12 @@ function payOffline(now) {
     const ms = Math.min(TAX_CAP_MS, away);
     const coins = Math.floor(cityRate * ms / 60000);
     if (coins < 1) return 0;
-    W.earn(coins, { reason: 'העיר הכניסה בזמן שלא הייתם', silent: true });
+    const paid = cityPay(coins, 'העיר הכניסה בזמן שלא הייתם', true);
+    if (paid < 1) return 0;
     const mins = Math.round(ms / 60000);
-    const capped = away > TAX_CAP_MS ? ' (זה המקסימום, 3 שעות)' : '';
-    notes.push(`בזמן שלא הייתם העיר הכניסה ${coins} 🪙 על ${mins} דקות${capped}`);
-    return coins;
+    const capped = away > TAX_CAP_MS ? ' (זה המקסימום, חצי שעה)' : '';
+    notes.push(`בזמן שלא הייתם העיר הכניסה ${paid} 🪙 על ${mins} דקות${capped}`);
+    return paid;
 }
 function payCityTaxes(dt) {
     taxTouchClock += dt;
@@ -820,8 +827,8 @@ function payCityTaxes(dt) {
     const whole = Math.floor(cityTaxAcc);
     if (whole < 1) return;
     cityTaxAcc -= whole;
-    W.earn(whole, { reason: 'העיר משלמת מסים', silent: true });
-    floatText(entranceC, entranceR, `+${whole} 🪙`, 'gain');
+    const paid = cityPay(whole, 'העיר משלמת מסים', true);
+    if (paid > 0) floatText(entranceC, entranceR, `+${paid} 🪙`, 'gain');
 }
 
 // דרגות העיר: כשמספר התושבים עובר סף, העיר עולה דרגה ומקבלים פרס (פעם אחת)
@@ -842,9 +849,9 @@ function checkRewards() {
         if (met.includes(id)) return;
         met.push(id);
         changed = true;
-        if (W) {
-            W.earn(amount, { reason: text });
-            notes.push(`${text} (+${amount} 🪙)`);
+        const paid = cityPay(amount, text);
+        if (paid > 0) {
+            notes.push(`${text} (+${paid} 🪙)`);
         } else {
             notes.push(text);
         }
@@ -1308,7 +1315,7 @@ function renderMeters(m) {
     if (inc.combo > 0) bits.push(`שילובים ${inc.combo.toFixed(1)}`);
     if (inc.attr > 0) bits.push(`אטרקציות ${inc.attr.toFixed(1)}`);
     if (inc.mult > 1) bits.push('⭐ פי 1.5 כי כל המדדים גבוהים');
-    const income = `<div class="meter"><div class="meter-head"><span>💰 העיר מביאה</span><strong>${cityRate.toFixed(1)}</strong></div><div class="meter-note">מטבעות בדקה, משולם לבד. הכסף מצטבר גם כשאתם לא בעיר, עד 3 שעות.${bits.length ? ' (' + bits.join(' · ') + ')' : ''}</div></div>`;
+    const income = `<div class="meter"><div class="meter-head"><span>💰 העיר מביאה</span><strong>${cityRate.toFixed(1)}</strong></div><div class="meter-note">מטבעות בדקה, משולם לבד. הכסף מצטבר גם כשאתם לא בעיר, עד חצי שעה. את רוב הכסף מרוויחים במשחקי הלמידה.${bits.length ? ' (' + bits.join(' · ') + ')' : ''}</div></div>`;
     $('meters').innerHTML = meter('🌿 מד שמירה על הסביבה', m.env, 'env', envNote)
         + meter('😊 מד שמחה', m.happy, 'happy', happyNote)
         + extra + income;
@@ -1878,9 +1885,8 @@ function resolveEvent(c, r) {
     const st = stats();
     const h = e.ev.help;
     const helped_ = !h || (h.cat ? (st.active[h.cat] || 0) > 0 : (st.byId[h.id] || 0) > 0);
-    const coins = helped_ ? R.answer : R.smallSuccess;
-    W.earn(coins, { reason: 'עזרה לתושבי העיר', silent: true });
-    floatText(c, r, `+${coins} 🪙`, 'gain');
+    const coins = cityPay(helped_ ? 1 : 0, 'עזרה לתושבי העיר', true);
+    if (coins > 0) floatText(c, r, `+${coins} 🪙`, 'gain');
     for (let i = 0; i < 8; i++) {
         const a = i * Math.PI / 4;
         spawnPuff(c, e.y - 0.2, r, { col: i % 2 ? '#ffd54f' : '#ff8fab', glow: true, life: 0.8, vx: Math.cos(a) * 0.6, vy: 0.5, vz: Math.sin(a) * 0.6, grow: 0.5, a: 1, g: 1.2 });
@@ -1890,7 +1896,7 @@ function resolveEvent(c, r) {
     saveState();
     checkRewards();
     renderAll();
-    feedback(`${e.ev.icon} ${helped_ ? e.ev.ok : e.ev.no}. +${coins} 🪙`);
+    feedback(`${e.ev.icon} ${helped_ ? e.ev.ok : e.ev.no}.${coins > 0 ? ` +${coins} 🪙` : ''}`);
     return true;
 }
 function stepEvents(dt, t) {
@@ -1924,14 +1930,13 @@ function runFestival() {
     const wait = festWait();
     if (wait > 0) return feedback(`הזיקוקים עוד לא מוכנים. נסו שוב בעוד ${Math.ceil(wait / 60000)} דקות`);
     if (!W) return feedback('אי אפשר לערוך חגיגה עכשיו');
-    const tips = 3 + 2 * RANKS.filter(k => pop >= k.pop).length;
     festAt = Date.now();
-    W.earn(tips, { reason: 'חגיגה עירונית', silent: true });
+    const tips = cityPay(1 + RANKS.filter(k => pop >= k.pop).length, 'חגיגה עירונית', true);
     saveState();
     festShow = 9;
     movers.forEach(m => { if (m.kind === 'person') startAction(m, 'jump', 6 + Math.random() * 2); });
-    floatText(entranceC, entranceR, `+${tips} 🪙`, 'gain');
-    feedback(`🎆 איזו חגיגה! התושבים השאירו ${tips} 🪙`);
+    if (tips > 0) floatText(entranceC, entranceR, `+${tips} 🪙`, 'gain');
+    feedback(tips > 0 ? `🎆 איזו חגיגה! התושבים השאירו ${tips} 🪙` : '🎆 איזו חגיגה!');
     updateFestBtn();
 }
 function stepFestival(dt) {

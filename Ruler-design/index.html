@@ -768,7 +768,7 @@ function handleCut(x) {
     confettiPop();
     if (!rulerRewarded) {
       rulerRewarded = true;
-      window.KidLearnWallet && KidLearnWallet.earn(10,{reason:'הסרגל מוכן'});
+      window.KidLearnWallet && KidLearnWallet.reward(2,'second',{reason:'הסרגל מוכן',play:true});
     }
   }
 }

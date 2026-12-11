@@ -242,8 +242,8 @@
                 const word = this.words[this.currentWordIndex];
                 
                 if (correct) {
-                    // pay only while the word is not yet fully mastered (prevents farming)
-                    if ((word.mastery || 0) < 100) window.KidLearnWallet && KidLearnWallet.earn(1, { reason: 'ידעת מילה' });
+                    // "I knew it" is self-reported, so pay once per word, when it becomes fully mastered (up to 6th grade)
+                    if ((word.mastery || 0) === 80) window.KidLearnWallet && KidLearnWallet.reward(1, 'sixth', { reason: 'ידעת מילה', flat: true });
                     word.mastery = Math.min(100, (word.mastery || 0) + 20);
                 } else {
                     word.mastery = Math.max(0, (word.mastery || 0) - 10);
@@ -259,7 +259,7 @@
                     this.currentWordIndex++;
                 } else {
                     this.practiceMode = null;
-                    if (this.words.length >= 5) window.KidLearnWallet && KidLearnWallet.earn(5, { reason: 'סיימת תרגול' });
+                    if (this.words.length >= 5) window.KidLearnWallet && KidLearnWallet.reward(1, 'sixth', { reason: 'סיימת תרגול', flat: true });
                     alert('סיימת את התרגול! כל הכבוד!');
                 }
                 

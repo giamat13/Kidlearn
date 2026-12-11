@@ -66,7 +66,7 @@ function checkAnswer(isHealthyBox) {
     if (correct) {
         if (!foodRewarded && lives > 0) {
             foodRewarded = true;
-            window.KidLearnWallet && KidLearnWallet.earn(2, {reason: 'מיון נכון'});
+            window.KidLearnWallet && KidLearnWallet.reward(1, 'first', {reason: 'מיון נכון', flat: true});
         }
         score += 10;
         scoreDisplay.textContent = score;

@@ -381,21 +381,21 @@
   const THEMES = [
     { id: 'cosmic',   name: 'קוסמי (ברירת מחדל)', price: 0,
       vars: { '--bg-deep':'#0a0e27','--bg-mid':'#141a3d','--panel':'#1b2158','--gold':'#f2b705','--magenta':'#e63979','--cyan':'#45e0d5' }, motif: '✦' },
-    { id: 'ocean',    name: 'אוקיינוס', price: 80,
+    { id: 'ocean',    name: 'אוקיינוס', price: 20,
       vars: { '--bg-deep':'#031a2b','--bg-mid':'#053349','--panel':'#0a4a63','--gold':'#5ad8f2','--magenta':'#1fa2c9','--cyan':'#7cf2d0' }, motif: '🌊' },
-    { id: 'sunset',   name: 'שקיעה', price: 120,
+    { id: 'sunset',   name: 'שקיעה', price: 30,
       vars: { '--bg-deep':'#2b0f1e','--bg-mid':'#4a1530','--panel':'#5c1c3a','--gold':'#ffb347','--magenta':'#ff5f6d','--cyan':'#ffe37a' }, motif: '☀️' },
-    { id: 'forest',   name: 'יער', price: 120,
+    { id: 'forest',   name: 'יער', price: 30,
       vars: { '--bg-deep':'#0e1f13','--bg-mid':'#173a20','--panel':'#1f4d29','--gold':'#c9e26b','--magenta':'#f2994a','--cyan':'#6be2a8' }, motif: '🌲' },
-    { id: 'candy',    name: 'סוכריות', price: 180,
+    { id: 'candy',    name: 'סוכריות', price: 45,
       vars: { '--bg-deep':'#1a0e2b','--bg-mid':'#33184d','--panel':'#3f1f61','--gold':'#ffd6f5','--magenta':'#ff5fb0','--cyan':'#a78bfa' }, motif: '🍬' },
-    { id: 'midnight', name: 'זהב חצות', price: 240,
+    { id: 'midnight', name: 'זהב חצות', price: 60,
       vars: { '--bg-deep':'#000000','--bg-mid':'#141414','--panel':'#1f1f1f','--gold':'#ffd700','--magenta':'#c9a227','--cyan':'#f5e6a8' }, motif: '★' },
-    { id: 'pirates',  name: 'הרפתקת פיראטים', price: 160,
+    { id: 'pirates',  name: 'הרפתקת פיראטים', price: 40,
       vars: { '--bg-deep':'#0c1a1f','--bg-mid':'#123039','--panel':'#1a4048','--gold':'#e8c468','--magenta':'#c0392b','--cyan':'#6fd6c4' }, motif: '⚓', scene: 'ocean' },
-    { id: 'animals',  name: 'חיות', price: 160,
+    { id: 'animals',  name: 'חיות', price: 40,
       vars: { '--bg-deep':'#1f1509','--bg-mid':'#3a2711','--panel':'#4a3319','--gold':'#f2b705','--magenta':'#d97757','--cyan':'#b8e08a' }, motif: '🐾', scene: 'savanna' },
-    { id: 'nature',   name: 'טבע', price: 160,
+    { id: 'nature',   name: 'טבע', price: 40,
       vars: { '--bg-deep':'#08201c','--bg-mid':'#0f3a30','--panel':'#154a3c','--gold':'#a8e063','--magenta':'#f2994a','--cyan':'#7fd8e8' }, motif: '🌿', scene: 'nature' },
   ];
 
@@ -728,12 +728,9 @@
     clearInterval(timerInterval);
     saveBest();
 
-    // coin reward: base amount scaled by size, bonus for efficiency (fewer moves, less time)
-    const base = 10 + numPairs * 2;
-    const efficiency = Math.max(0, numPairs * 2 - (moves - numPairs));
-    const speedBonus = Math.round(Math.max(0, 30 - seconds) / 3);
-    const earned = Math.max(5, base + efficiency + speedBonus);
-    KidLearnWallet.earn(earned, { silent: true });
+    // coins: 1 + 1 per 6 pairs, +1 for few moves. Grade by board size: 6 pairs = 5th, 8-12 = 6th, 16-20 = 7th (below the child's grade: no coins)
+    const grade = numPairs <= 6 ? 'fifth' : numPairs <= 12 ? 'sixth' : 'seventh';
+    KidLearnWallet.reward(1 + Math.floor(numPairs / 6) + (moves <= numPairs * 1.5 ? 1 : 0), grade, { silent: true });
     saveProgress();
 
     document.getElementById('finalMoves').textContent = moves;

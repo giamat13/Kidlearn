@@ -227,17 +227,21 @@
         return a;
     }
 
-    // כסף Kidlearn: מילה נכונה בניסיון ראשון = answer, אחרי טעות = smallSuccess.
-    // בסיום: הסיבוב עד round, ורק כשכל המילים נכונות בניסיון ראשון גם perfect.
-    // הסכומים גדלים עם מספר המילים, כך שברשימה של מילה או שתיים לא מקבלים 20 על סיום בלי טעויות.
-    var PER_WORD_ROUND = 2, PER_WORD_PERFECT = 4;
+    // כסף Kidlearn: 1 למילה נכונה בניסיון ראשון. בסיום: עד 3 על הכתבה ועוד עד 4 על הכתבה בלי טעויות.
+    // המילים נכתבות בבית, אז הכיתה נקבעת לפי אורך המילה: מילים קצרות מדי לכיתה של הילד לא נותנות כסף.
+    function wordGrade(w) {
+        var len = stripNikud(w).replace(/[^\u05D0-\u05EA]/g, '').length;
+        return len <= 2 ? 'kindergarten' : len === 3 ? 'first' : len <= 5 ? 'second' : len <= 7 ? 'third' : 'fourth';
+    }
+    function roundGrade() {
+        var sum = 0;
+        words.forEach(function (w) { sum += stripNikud(w).replace(/[^\u05D0-\u05EA]/g, '').length; });
+        return wordGrade('א'.repeat(Math.round(sum / Math.max(1, words.length))));
+    }
 
-    function reward(kind) { return window.KidLearnWallet ? KidLearnWallet.REWARDS[kind] : 0; }
-
-    function pay(amount, reason) {
+    function pay(amount, grade, reason) {
         if (!window.KidLearnWallet || amount <= 0) return;
-        KidLearnWallet.earn(amount, { reason: reason });
-        earned += amount;
+        earned += KidLearnWallet.reward(amount, grade, { reason: reason });
     }
 
     function start() {
@@ -268,7 +272,7 @@
         var fb = $('feedback');
         if (stripNikud(a) === stripNikud(current)) {
             if (!triedWrong) correct++;
-            pay(triedWrong ? reward('smallSuccess') : reward('answer'), 'מילה נכונה');
+            if (!triedWrong) pay(1, wordGrade(current), 'מילה נכונה');
             fb.textContent = '🎉 נכון!';
             fb.className = 'feedback ok';
             $('checkBtn').disabled = true;
@@ -285,8 +289,8 @@
         show('end');
         try { new Audio('../effects/newlevel.mp3').play().catch(function () {}); } catch (e) {}
         var n = total;
-        pay(Math.min(reward('round'), n * PER_WORD_ROUND), 'סיימתם הכתבה');
-        if (correct === n) pay(Math.min(reward('perfect'), n * PER_WORD_PERFECT), 'הכתבה בלי טעויות!');
+        pay(Math.min(3, Math.floor(n / 2)), roundGrade(), 'סיימתם הכתבה');
+        if (correct === n) pay(Math.min(4, Math.floor(n / 2)), roundGrade(), 'הכתבה בלי טעויות!');
         $('result').textContent = 'סיימתם! 🏆 כתבתם נכון בניסיון ראשון ' + correct + ' מתוך ' + total
             + (earned ? ' · הרווחתם ' + earned + ' 💰 כסף Kidlearn' : '');
     }

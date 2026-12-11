@@ -264,10 +264,13 @@ function choose(btn, o) {
   store();
   $('msg').textContent = pick(PRAISE) + (isNew ? ' 🆕 מַדְבֵּקָה חֲדָשָׁה!' : '');
   burst(current.golden ? '✨' : current[1], current.golden ? 20 : 8);
-  if (current.golden && window.KidLearnWallet) KidLearnWallet.earn(1, { reason: 'מילת זהב' });
+  if (current.golden && window.KidLearnWallet) KidLearnWallet.reward(1, levelGrade(), { reason: 'מילת זהב' });
   idx++;
   setTimeout(next, 1300);
 }
+
+// short words (levels 0-2) are kindergarten, longer words first grade. Below the child's grade: no coins
+const levelGrade = () => save.level <= 2 ? 'kindergarten' : 'first';
 
 function endRound() {
   const up = stars >= 4 && save.level < LEVELS.length - 1;
@@ -275,7 +278,7 @@ function endRound() {
   if (up) save.level++;
   if (down) save.level--;
   store();
-  if (window.KidLearnWallet) KidLearnWallet.earn(stars === ROUND ? 5 : 2, { reason: 'סיום סבב' });
+  if (window.KidLearnWallet && stars >= 3) KidLearnWallet.reward(stars === ROUND ? 3 : 1, levelGrade(), { reason: 'סיום סבב' });
   if (up) { play(sfxLevel); burst('🎉', 26); } else { play(sfxDone); burst('⭐', 12); }
   $('panel').innerHTML = `
     <div class="big-emoji">${up ? '🏆' : stars >= 3 ? '🌟' : '😊'}</div>

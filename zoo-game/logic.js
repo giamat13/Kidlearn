@@ -30,11 +30,11 @@
   const AWAY_CAP_MS = 3 * 60 * 60 * 1000;
   const BREED_MS = 8 * 60 * 1000;   // כל כמה זמן יכול להיוולד גור
   const QUIZ_MS = 45 * 1000;        // הפסקה בין שאלות בחידון
-  const QUIZ_REWARD = 2;
+  const QUIZ_REWARD = 1;
   const HAND_CLEAN = 6;             // כמה ניקיון מוסיף איסוף לכלוך אחד ביד
   const HAND_FEED = 4;              // כמה אוכל מוסיף ליטוף והאכלה ביד
   const SHOW_MS = 4 * 60 * 1000;    // הפסקה בין מופעי חיות
-  const CATCH_REWARD = 2;           // פרס על תפיסת חיה שברחה
+  const CATCH_REWARD = 1;           // פרס על תפיסת חיה שברחה
 
   // שדרוגים: נקנים פעם אחת (או בכמה רמות). price לפי רמה
   const UPGRADES = [
@@ -45,12 +45,17 @@
     { id: 'vet',    icon: '🩺', name: 'וטרינר',         price: [80],      desc: 'גורים נולדים מהר פי 2' },
   ];
   const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u]));
+  // כל המחירים והפרסים כאן מוכפלים ב-PRICE_SCALE, כדי שיתאימו לכסף שמשחקי הלמידה נותנים (1 לתשובה נכונה)
+  const PRICE_SCALE = 0.4;
+  const P = (p) => Math.max(1, Math.round(p * PRICE_SCALE));
+  ANIMALS.forEach((a) => { a.price = P(a.price); });
+  UPGRADES.forEach((u) => { u.price = u.price.map(P); });
 
   const clampN = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
   function newState(now) {
     return {
-      animals: {}, order: [], expansions: 0, fed: 100, clean: 100, price: 1, up: {}, done: [], born: 0,
+      animals: {}, bought: {}, order: [], expansions: 0, fed: 100, clean: 100, price: 1, up: {}, done: [], born: 0,
       breedAt: 0, quizAt: 0, at: now || Date.now(), rate: 0, summary: '',
       // חוויות: מופעי חיות, רכיבות, סיורי ספארי וחיות שברחו ונתפסו. בשמירות ישנות הכול מתחיל מ-0
       showAt: 0, shows: 0, rode: 0, tours: 0, caught: 0,
@@ -67,6 +72,9 @@
         if (n > 0) s.animals[a.id] = Math.min(n, 99);
       }
     }
+    // bought: how many of each animal were paid for (only those give money back when sold). Old saves: all of them
+    const bought = d.bought && typeof d.bought === 'object' ? d.bought : s.animals;
+    for (const id in s.animals) s.bought[id] = clampN(Math.floor(+bought[id] || 0), 0, s.animals[id]);
     s.expansions = clampN(Math.floor(+d.expansions || 0), 0, MAX_EXPANSIONS);
     s.fed = clampN(+d.fed || 0, 0, 100);
     s.clean = clampN(+d.clean || 0, 0, 100);
@@ -105,7 +113,7 @@
   const animalCount = (s) => Object.values(s.animals).reduce((a, b) => a + b, 0);
   const speciesCount = (s) => Object.values(s.animals).filter((n) => n > 0).length;
   const freeSlots = (s) => capacity(s) - animalCount(s);
-  const expandCost = (s) => 40 * (s.expansions + 1);
+  const expandCost = (s) => P(40 * (s.expansions + 1));
   const happiness = (s) => Math.round((s.fed + s.clean) / 2);
   const careCost = (s) => 2 + Math.floor(animalCount(s) / 4);
   // עניין: כל חיה מוסיפה, ומגוון מוסיף הרבה יותר
@@ -157,13 +165,18 @@
     const c = canBuy(s, id);
     if (!c.ok) return c;
     addAnimal(s, id);
+    s.bought[id] = (s.bought[id] || 0) + 1;
     return c;
   }
   function sell(s, id) {
     if (!(s.animals[id] > 0)) return { ok: false, msg: 'אין חיה כזו' };
     s.animals[id]--;
     if (!s.animals[id]) { delete s.animals[id]; s.order = s.order.filter((x) => x !== id); }
-    return { ok: true, refund: Math.floor(ANIMAL_BY_ID[id].price / 2) };
+    // a cub born in the zoo cost nothing, so selling it gives nothing back
+    const paid = (s.bought[id] || 0) > 0;
+    if (paid) s.bought[id]--;
+    if (s.bought[id] > (s.animals[id] || 0)) s.bought[id] = s.animals[id] || 0;
+    return { ok: true, refund: paid ? Math.floor(ANIMAL_BY_ID[id].price / 2) : 0 };
   }
   function canExpand(s) {
     if (s.expansions >= MAX_EXPANSIONS) return { ok: false, msg: 'הגן כבר בגודל המקסימום' };
@@ -239,7 +252,7 @@
     if (showWait(s, now) > 0) return { ok: false, msg: 'החיות עוד נחות מהמופע הקודם' };
     s.showAt = now;
     s.shows++;
-    return { ok: true, tips: 2 + stars(s) + Math.min(3, Math.floor(speciesCount(s) / 3)) };
+    return { ok: true, tips: P(2 + stars(s) + Math.min(3, Math.floor(speciesCount(s) / 3))) };
   }
   // חיה שברחה מהמתחם ונתפסה: פרס קטן
   function caughtOne(s) { s.caught++; return CATCH_REWARD; }
@@ -260,6 +273,7 @@
     { id: 'show',    icon: '🎪', text: 'ערכו מופע חיות',           reward: 5,  ok: (s) => s.shows >= 1 },
     { id: 'catch3',  icon: '🏃', text: 'תפסו 3 חיות שברחו',        reward: 10, ok: (s) => s.caught >= 3 },
   ];
+  GOALS.forEach((g) => { g.reward = P(g.reward); });
   const GOAL_BY_ID = Object.fromEntries(GOALS.map((g) => [g.id, g]));
   const goalState = (s, g) => (s.done.includes(g.id) ? 'done' : g.ok(s) ? 'ready' : 'open');
   const goalsReady = (s) => GOALS.filter((g) => goalState(s, g) === 'ready').length;

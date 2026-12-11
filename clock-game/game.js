@@ -17,7 +17,7 @@ let answered = false;
 let hintUsed = false;
 let nextTimer = null;
 
-const HINT_COST = 4;    // מטבעות לרמז
+const HINT_COST = 2;    // מטבעות לרמז
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -182,7 +182,8 @@ function answer(t, btn) {
         correctCount++;
         score += POINTS;
         $('feedback').textContent = 'נכון! 🎉';
-        if (window.KidLearnWallet) KidLearnWallet.earn(KidLearnWallet.REWARDS.answer, { reason: 'השעון' });
+        // שעות עגולות: כיתה א', חצאים: ב', רבעים: ג'. מתחת לכיתה של הילד אין כסף
+        if (window.KidLearnWallet) KidLearnWallet.reward(1, { hour: 'first', half: 'second', quarter: 'third' }[level], { reason: 'השעון' });
     } else {
         btn.classList.add('wrong');
         $('feedback').textContent = `כמעט! השעה היא ${right}`;

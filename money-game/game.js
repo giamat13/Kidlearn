@@ -113,7 +113,8 @@ function answer(v, btn) {
         correctCount++;
         score += POINTS;
         $('feedback').textContent = 'נכון! 🎉';
-        if (window.KidLearnWallet) KidLearnWallet.earn(KidLearnWallet.REWARDS.answer, { reason: 'כמה כסף' });
+        // עד 10 ₪: כיתה א', עד 20 ₪: ב', עד 50 ₪: ג'. מתחת לכיתה של הילד אין כסף
+        if (window.KidLearnWallet) KidLearnWallet.reward(1, { 10: 'first', 20: 'second', 50: 'third' }[maxSum], { reason: 'כמה כסף' });
     } else {
         btn.classList.add('wrong');
         $('feedback').textContent = `כמעט! הסכום הוא ₪${total}`;

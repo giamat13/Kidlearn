@@ -525,7 +525,6 @@ const categories = {
             }
         });
 
-        const rewardedFacts = new Set(); // one reward per fact per session
 
         function showResults(category) {
             const data = categories[category];
@@ -548,11 +547,8 @@ const categories = {
                 `;
                 card.onclick = () => {
                     speakText(item.name + '. ' + item.desc);
-                    const key = category + ':' + item.name;
-                    if (!rewardedFacts.has(key)) {
-                        rewardedFacts.add(key);
-                        window.KidLearnWallet && KidLearnWallet.earn(1, { reason: 'למדת עובדה חדשה' });
-                    }
+                    // each fact pays once ever (kept in the wallet, also in the cloud), so reloading the page does not pay again
+                    window.KidLearnWallet && KidLearnWallet.rewardOnce('fact:' + category + ':' + item.name, 1, 'kindergarten', { reason: 'למדת עובדה חדשה', play: true });
                 };
                 resultsGrid.appendChild(card);
             });

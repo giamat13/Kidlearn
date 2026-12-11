@@ -148,14 +148,13 @@ function checkMatch() {
             flippedCards = [];
             updateStats();
             if (matchedPairs < CONFIG.pairsCount) {
-                window.KidLearnWallet && KidLearnWallet.earn(1, { reason: 'זוג!' });
             }
             
             // בדיקת ניצחון
             if (matchedPairs === CONFIG.pairsCount) {
                 // 1 לכל זוג שנמצא, ובסיום: 5 + בונוס על מעט מהלכים
-                const bonus = moves <= CONFIG.pairsCount * 1.5 ? 5 : moves <= CONFIG.pairsCount * 2 ? 2 : 0;
-                window.KidLearnWallet && KidLearnWallet.earn(1 + 5 + bonus, { reason: 'סיימת את הלוח!' });
+                const bonus = moves <= CONFIG.pairsCount * 1.5 ? 2 : moves <= CONFIG.pairsCount * 2 ? 1 : 0;
+                window.KidLearnWallet && KidLearnWallet.reward(1 + bonus, 'second', { reason: 'סיימת את הלוח!', play: true });
                 setTimeout(showVictory, 500);
             }
         }, 500);

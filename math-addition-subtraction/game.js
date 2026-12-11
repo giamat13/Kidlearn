@@ -12,8 +12,14 @@ const OPERATIONS = [
 
 const RANGES = [
     { id: 10, label: 'עד 10' },
-    { id: 20, label: 'עד 20' }
+    { id: 20, label: 'עד 20' },
+    { id: 100, label: 'עד 100' }
 ];
+// כיתה של כל טווח: עד 10 ועד 20 זה חומר של כיתה א', עד 100 של כיתה ב'. מתחת לכיתה של הילד אין כסף
+const RANGE_GRADE = { 10: 'first', 20: 'first', 100: 'second' };
+function pay(amount, reason) {
+    return window.KidLearnWallet ? KidLearnWallet.reward(amount, RANGE_GRADE[selectedRange], { reason }) : 0;
+}
 
 let selectedOp = 'mixed';
 let selectedRange = 10;
@@ -85,7 +91,7 @@ function generateQuestions() {
 
 function generateAnswers(correct) {
     const answers = new Set([correct]);
-    const spread = selectedRange <= 10 ? 6 : 10;
+    const spread = selectedRange <= 10 ? 6 : selectedRange <= 20 ? 10 : 20;
     while (answers.size < 4) {
         const offset = randInt(-spread, spread);
         const candidate = correct + offset;
@@ -205,8 +211,7 @@ function handleAnswer(chosen, correct, btn) {
         correctCount++;
         showFeedback(true);
         showScorePopup(btn, '+' + pts);
-        // 1 לתשובה נכונה, +1 אם ענו מהר (בשליש הראשון של הזמן)
-        window.KidLearnWallet && KidLearnWallet.earn(timeLeft >= QUESTION_TIME * 0.66 ? 2 : 1, { reason: 'תשובה נכונה' });
+        pay(1, 'תשובה נכונה');
     } else {
         btn.classList.add('wrong');
         allBtns.forEach(b => {
@@ -286,10 +291,10 @@ function endGame() {
     const title = pct === 1 ? '🏆 מושלם!' : pct >= 0.8 ? '🌟 כל הכבוד!' : pct >= 0.6 ? '😊 יפה!' : '💪 נסה שוב!';
     document.getElementById('endTitle').textContent = title;
 
-    // סיום סיבוב: 5 על 6+ נכונות, 8 על 8+, 15 על סיבוב מושלם (+ בונוס קושי)
-    const roundBonus = correctCount >= 6 ? (selectedRange >= 20 ? 2 : 0) : 0;
-    const roundReward = pct === 1 ? 15 : correctCount >= 8 ? 8 : correctCount >= 6 ? 5 : 0;
-    if (roundReward > 0) window.KidLearnWallet && KidLearnWallet.earn(roundReward + roundBonus, { reason: pct === 1 ? 'סיבוב מושלם!' : 'סיימת סיבוב' });
+    // סיום סיבוב: 2 על 6+ נכונות, 3 על 8+, 5 על מושלם. +1 על טווח גדול יותר, +1 על חיבור וחיסור מעורבים
+    const roundReward = pct === 1 ? 5 : correctCount >= 8 ? 3 : correctCount >= 6 ? 2 : 0;
+    const roundBonus = (selectedRange >= 20 ? 1 : 0) + (selectedOp === 'mixed' ? 1 : 0);
+    if (roundReward > 0) pay(roundReward + roundBonus, pct === 1 ? 'סיבוב מושלם!' : 'סיימת סיבוב');
 
     document.getElementById('end-screen').style.display = 'block';
 }
