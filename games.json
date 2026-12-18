@@ -611,6 +611,26 @@
       ]
     },
     {
+      "id": "house-guess-game",
+      "title": "משחק הניחוש של הבית",
+      "description": "קוראים רמזים ומנחשים מה מסתתר בבית. מנחשים נכון ומקבלים כסף!",
+      "icon": "🏠",
+      "url": "house-guess-game/index.html",
+      "devices": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ],
+      "categories": [
+        "he",
+        "games"
+      ],
+      "grade": [
+        "kindergarten",
+        "first"
+      ]
+    },
+    {
       "id": "letters-game-gan-chova",
       "title": "משחק האותיות",
       "description": "בואו ללמוד את אותיות הא-ב בדרך מהנה!",

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>משחק הניחוש של הבית</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; direction: rtl; min-height: 100vh; background: linear-gradient(#9be0ff 0 55%, #8fd16a 55%); color: #3b2a5a; display: flex; justify-content: center; padding: 16px; }
+  .wrap { width: 100%; max-width: 700px; text-align: center; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  .back, .pill { font-size: 1.2rem; text-decoration: none; background: #fff; color: #6b4bb8; padding: 8px 14px; border-radius: 14px; font-weight: 700; box-shadow: 0 3px 0 #d9c8ff; }
+  h1 { font-size: 1.6rem; margin: 6px 0; color: #fff; text-shadow: 0 2px 0 #3a7bb8; }
+  #house { width: min(280px, 70vw); margin: 0 auto; display: block; }
+  #win { font-size: 46px; text-anchor: middle; dominant-baseline: central; }
+  .pop { animation: pop .7s; transform-box: fill-box; transform-origin: center; }
+  @keyframes pop { 50% { transform: scale(1.5); } }
+  .card { background: #fff; border-radius: 24px; padding: 14px; margin-top: 8px; box-shadow: 0 8px 0 rgba(0,0,0,.15); }
+  .clue { font-size: clamp(1.7rem, 7vw, 2.4rem); line-height: 1.4; font-weight: 700; padding: 8px 12px; margin: 6px 0; background: #fff6d6; border-radius: 14px; animation: in .4s; }
+  @keyframes in { from { opacity: 0; transform: translateY(-8px); } }
+  .choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+  .choice { border: 0; background: #f4efff; border-radius: 20px; font-size: 4.5rem; padding: 12px 4px 8px; cursor: pointer; box-shadow: 0 6px 0 #d9c8ff; }
+  .choice small { display: block; font-size: clamp(1.8rem, 8vw, 2.6rem); font-weight: 800; }
+  .choice:active { transform: translateY(4px); box-shadow: 0 2px 0 #d9c8ff; }
+  .choice.right { background: #c8f7dc; box-shadow: 0 6px 0 #6fd49a; }
+  .choice.wrong { opacity: .25; pointer-events: none; }
+  .msg { min-height: 2rem; font-size: clamp(1.5rem, 6vw, 2rem); font-weight: 800; margin-top: 10px; color: #6b4bb8; }
+  .btn { border: 0; background: #ff7aa8; color: #fff; font-size: 1.3rem; font-weight: 800; border-radius: 18px; padding: 10px 24px; cursor: pointer; box-shadow: 0 5px 0 #d94f80; margin-top: 8px; }
+  .hear { border: 0; background: #e9ddff; border-radius: 50%; width: 56px; height: 56px; font-size: 1.8rem; cursor: pointer; }
+.overlay { position: fixed; inset: 0; background: rgba(59,42,90,.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .overlay.show { display: flex; }
+  .panel { background: #fff; border-radius: 28px; padding: 24px; max-width: 520px; width: 100%; max-height: 90vh; overflow: auto; }
+  .vowels label { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; padding: 8px 12px; margin: 6px 0; background: #f4efff; border-radius: 14px; cursor: pointer; text-align: right; }
+  .vowels input { width: 24px; height: 24px; }
+  .vowels b { font-size: 1.8rem; min-width: 90px; }
+  .btn:disabled { opacity: .4; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="../index.html" data-gamepad-back class="back">← חזור</a>
+    <button class="pill" style="border:0;cursor:pointer;font-size:1rem" onclick="showVowels()">נִקּוּד</button>
+    <span class="pill" id="round"></span>
+  </header>
+  <h1>🏠 משחק הניחוש של הבית</h1>
+  <svg id="house" viewBox="0 0 280 230" aria-label="בית">
+    <polygon points="20,100 140,15 260,100" fill="#d9534f"/>
+    <rect x="35" y="100" width="210" height="115" fill="#ffd9a0" stroke="#b9854a" stroke-width="3"/>
+    <rect x="190" y="30" width="26" height="40" fill="#a5522f"/>
+    <rect x="75" y="115" width="130" height="90" rx="10" fill="#fff" stroke="#6b4bb8" stroke-width="5"/>
+    <text id="win" x="140" y="160">❓</text>
+    <rect x="45" y="150" width="22" height="65" rx="4" fill="#a5522f"/>
+    <circle cx="62" cy="185" r="2.5" fill="#ffd54f"/>
+  </svg>
+  <div class="card">
+    <div id="clues"></div>
+    <div class="choices" id="choices"></div>
+    <div class="msg" id="msg"></div>
+    <button class="hear" onclick="say(clueText())" aria-label="להקשיב לרמזים">🔊</button>
+    <button class="btn" id="next" style="display:none" onclick="nextRound()">הבא ←</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="panel" id="panel"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../shared/kidlearn-firebase-config.js"></script>
+<script src="../shared/kidlearn-cloud.js"></script>
+<script src="../shared/kidlearn-widget.js"></script>
+<script>window.KidLearn && (KidLearn.init(), KidLearn.watchKeys(['wordEmojiGame']));</script>
+<script src="../shared/kidlearn-wallet.js"></script>
+<script>
+// [emoji, name, 3 clues from vague to obvious]
+let ITEMS = [];  // loaded from items.json: {emoji, name (with nikud), clues[3]}
+const VOWELS = [
+  { k: 'a', show: 'בַּ בָּ', name: 'פַּתָּח וְקָמָץ', re: /[ֲַָׇ]/ },
+  { k: 'e', show: 'בֵּ בֶּ', name: 'צֵירֵי וְסֶגּוֹל', re: /[ֱֵֶ]/ },
+  { k: 'i', show: 'בִּ', name: 'חִירִיק', re: /[ִ]/ },
+  { k: 'o', show: 'בֹּ בּוֹ', name: 'חוֹלָם', re: /[ֳֹֺ]/ },
+  { k: 'u', show: 'בֻּ בּוּ', name: 'קֻבּוּץ וְשׁוּרוּק', re: /[ֻ]|וּ(?![ְ-ׇֻ])/ },
+  { k: 's', show: 'בְּ', name: 'שְׁוָא', re: /[ְ]/ },
+];
+// same setting as word-emoji-game: only words whose vowels are on are shown
+const KEY = 'wordEmojiGame';
+const nameOk = (n, on) => VOWELS.every(v => on.includes(v.k) || !v.re.test(n.replace(/וּ(?=[ְ-ׇֻ])/g, 'ו')));
+const readSave = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+function pool() {
+  const on = readSave().vowels;
+  const p = Array.isArray(on) ? ITEMS.filter(i => nameOk(i[1], on)) : ITEMS;
+  return p.length >= ROUND ? p : ITEMS;
+}
+const checkedVowels = () => [...document.querySelectorAll('.vowels input:checked')].map(i => i.value);
+function countVowels() {
+  const n = ITEMS.filter(i => nameOk(i[1], checkedVowels())).length;
+  document.getElementById('vowelCount').textContent = n >= ROUND ? n + ' מִלִּים' : 'רַק ' + n + ' מִלִּים. בַּחֲרוּ עוֹד נִקּוּד';
+  document.getElementById('vowelSave').disabled = n < ROUND;
+}
+function showVowels() {
+  const on = readSave().vowels || VOWELS.map(v => v.k);
+  document.getElementById('panel').innerHTML = `<h2>אֵיזֶה נִקּוּד לְהַצִּיג?</h2>
+    <div class="vowels">${VOWELS.map(v => `<label><input type="checkbox" value="${v.k}" ${on.includes(v.k) ? 'checked' : ''} onchange="countVowels()"><b>${v.show}</b>${v.name}</label>`).join('')}</div>
+    <p id="vowelCount"></p><button class="btn" id="vowelSave" onclick="saveVowels()">שְׁמִירָה</button>`;
+  countVowels(); document.getElementById('overlay').classList.add('show');
+}
+function saveVowels() {
+  const d = readSave(); d.vowels = checkedVowels();
+  localStorage.setItem(KEY, JSON.stringify(d));
+  if (window.KidLearn) KidLearn.pushLocalStorageKey(KEY).catch(() => {});
+  document.getElementById('overlay').classList.remove('show'); score = 0; newGame();
+}
+const ROUND = 5, REWARD = [3, 2, 1];  // coins by number of clues used
+let queue, idx, item, shown, score, locked, correctCount;
+
+function shuffle(a) { return a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]); }
+// grade 1 reads on its own: no emoji, no speaker
+function isFirst() {
+  const u = window.KidLearn && KidLearn.currentUser && KidLearn.currentUser();
+  const m = document.cookie.match(/(?:^|; )studentGrade=([^;]*)/);
+  return ((u && u.grade) || (m && decodeURIComponent(m[1]))) === 'first';
+}
+const E = s => isFirst() ? '' : s;
+function setWin(emoji, name) {
+  const w = document.getElementById('win');
+  w.textContent = isFirst() ? (name || '?') : emoji;
+  w.style.fontSize = isFirst() && name ? '34px' : '';
+}
+function say(t) {
+  if (isFirst()) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'he-IL'; speechSynthesis.speak(u); } catch (e) {}
+}
+function clueText() { return item[2].slice(0, shown).join('. '); }
+
+function newGame() { queue = shuffle(pool()).slice(0, ROUND); idx = -1; score = 0; correctCount = 0; nextRound(); }
+
+function nextRound() {
+  if (++idx >= ROUND) return end();
+  item = queue[idx]; shown = 1; locked = false;
+  document.getElementById('round').textContent = 'חידה ' + (idx + 1) + ' מתוך ' + ROUND + ' · ' + E('⭐ ') + 'מטבעות: ' + score;
+  setWin('❓');
+  document.querySelector('.hear').style.display = isFirst() ? 'none' : '';
+  document.getElementById('next').style.display = 'none';
+  document.getElementById('msg').textContent = 'מָה יֵשׁ בַּבַּיִת? קִרְאוּ אֶת הָרֶמֶז וְנַחֲשׁוּ!';
+  const opts = shuffle([item, ...shuffle(pool().filter(i => i !== item)).slice(0, 3)]);
+  document.getElementById('choices').innerHTML = opts.map(o => `<button class="choice" data-n="${o[1]}">${E(o[0])}<small>${o[1]}</small></button>`).join('');
+  document.querySelectorAll('.choice').forEach(b => b.onclick = () => guess(b));
+  renderClues(); say(item[2][0]);
+}
+
+function renderClues() {
+  document.getElementById('clues').innerHTML = item[2].slice(0, shown).map((c, i) => `<div class="clue">${E('💡 ')}רֶמֶז ${i + 1}: ${c}</div>`).join('');
+}
+
+function guess(b) {
+  if (locked) return;
+  if (b.dataset.n === item[1]) {
+    locked = true; b.classList.add('right');
+    setWin(item[0], item[1]); const w = document.getElementById('win'); w.classList.remove('pop'); void w.getBBox(); w.classList.add('pop');
+    const coins = REWARD[shown - 1]; correctCount++; score += coins;
+    const paid = window.KidLearnWallet ? KidLearnWallet.reward(coins, 'first', { reason: 'ניחוש הבית', flat: true }) : 0;
+    document.getElementById('msg').textContent = E('🎉 ') + 'נכון! זו ' + item[1] + (paid ? ' · קיבלתם ' + paid + E(' 🪙') : '');
+    document.getElementById('next').style.display = ''; document.getElementById('next').textContent = idx + 1 < ROUND ? 'הבא ←' : 'סיום';
+  } else {
+    b.classList.add('wrong');
+    if (shown < 3) { shown++; renderClues(); document.getElementById('msg').textContent = 'לֹא בְּדִיּוּק... הִנֵּה רֶמֶז נוֹסָף'; say(item[2][shown - 1]); }
+    else document.getElementById('msg').textContent = 'עוֹד נִסָּיוֹן!';
+  }
+}
+
+function end() {
+  if (correctCount >= 3 && window.KidLearnWallet) KidLearnWallet.reward(3, 'first', { reason: 'סיום סבב', flat: true });
+  document.getElementById('clues').innerHTML = '';
+  document.getElementById('choices').innerHTML = '';
+  setWin('🏆', 'כל הכבוד!');
+  document.getElementById('round').textContent = E('⭐ ') + 'מטבעות: ' + score;
+  document.getElementById('msg').textContent = 'ניחשתם ' + correctCount + ' מתוך ' + ROUND + '! המטבעות שלכם: ' + score;
+  const n = document.getElementById('next'); n.style.display = ''; n.textContent = 'עוד סיבוב'; n.onclick = () => { n.onclick = nextRound; newGame(); };
+}
+fetch('items.json').then(r => r.json()).then(d => { ITEMS = d.map(i => [i.emoji, i.name, i.clues]); newGame(); })
+  .catch(() => { document.getElementById('msg').textContent = 'לֹא הִצְלַחְנוּ לִטְעוֹן אֶת הַמִּשְׂחָק'; });
+</script>
+<script src="../effects/gamepad-ui.js"></script>
+</body>
+</html>
