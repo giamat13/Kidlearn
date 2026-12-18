@@ -12,6 +12,21 @@
   s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
   document.head.appendChild(s);
 
+  // What people like to do: which game/section each page belongs to, and how long they really stay in it.
+  const section = decodeURIComponent(location.pathname.split("/").filter(Boolean)[0] || "home").replace(/\.html$/, "");
+  gtag("event", "kl_section_view", { section: section, page_path: location.pathname });
+  let shownAt = Date.now(), active = 0;
+  function flush() {
+    if (document.visibilityState === "visible") { shownAt = Date.now(); return; }
+    active += Date.now() - shownAt;
+    const sec = Math.round(active / 1000);
+    if (sec >= 3) { gtag("event", "kl_time_spent", { section: section, seconds: sec }); }
+    active = 0; shownAt = Date.now();
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") flush(); else shownAt = Date.now();
+  });
+
   document.addEventListener("click", function (e) {
     const el = e.target.closest && e.target.closest("a,button,[role=button],[onclick],.card,.game-card");
     if (!el) return;
@@ -20,6 +35,7 @@
       link_text: text.slice(0, 80),
       link_url: (el.href || "").slice(0, 150),
       element: el.tagName.toLowerCase() + (el.id ? "#" + el.id : ""),
+      section: section,
       page_path: location.pathname,
     });
   }, true);
