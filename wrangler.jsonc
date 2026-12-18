@@ -1,0 +1,6 @@
+{
+  "name": "kidlearn",
+  "compatibility_date": "2026-12-18",
+  "assets": { "directory": "./" },
+  "routes": [{ "pattern": "kidlearn.giamat13.com", "custom_domain": true }]
+}

@@ -4,3 +4,5 @@ TODO.md
 .firebase/
 firebase-debug.log
 .playwright-mcp/
+.wrangler/
+.agent-dashboard/

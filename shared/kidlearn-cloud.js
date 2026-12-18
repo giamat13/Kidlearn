@@ -29,7 +29,7 @@
     return GRADES.includes(grade);
   }
 
-  let app, auth, db, analytics;
+  let app, auth, db;
   let currentProfile = null; // { uid, username }
   const authListeners = [];
 
@@ -38,9 +38,6 @@
     app = firebase.initializeApp(config);
     auth = firebase.auth();
     db = firebase.firestore();
-    if (config.measurementId && firebase.analytics) {
-      analytics = firebase.analytics();
-    }
     if (window.KIDLEARN_EMAILJS_CONFIG && window.emailjs) {
       window.emailjs.init(window.KIDLEARN_EMAILJS_CONFIG.publicKey);
     }
@@ -239,7 +236,7 @@
     // accepted it - otherwise a bad contact address (e.g. corrupted/typo'd
     // email) would still show up as "sent" even though nothing went out.
     const messageRef = db.collection("messages").doc();
-    const replyLink = "https://giamat13.github.io/Kidlearn/family-mail/reply.html?id=" + messageRef.id;
+    const replyLink = "https://kidlearn.giamat13.com/family-mail/reply.html?id=" + messageRef.id;
     const { serviceId, templateId } = window.KIDLEARN_EMAILJS_CONFIG;
     // The email itself only carries the subject and a link - the body, avatar,
     // background and image are shown on reply.html, which we fully control.

@@ -2,7 +2,7 @@
 // מאשר רק את הפעולות שברשימה, ורק מהדומיין של Kidlearn. את הבדיקה הסופית עושה האפליקציה.
 
 const HOST_NAME = "com.kidlearn.bridge";
-const KIDLEARN_ORIGIN = "https://giamat13.github.io";
+const KIDLEARN_ORIGIN = "https://kidlearn.giamat13.com";
 // Local development: any port on localhost or 127.0.0.1 (the same matches as manifest.json)
 const LOCAL_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 // Only these actions reach the app. The app checks them again (BridgeActions in BridgeServer.cs)

@@ -4,7 +4,7 @@
 #define MyAppName "Kidlearn"
 #define MyAppVersion "1.0.0"
 #define MyAppExeName "Kidlearn.exe"
-#define MyAppURL "https://giamat13.github.io/Kidlearn/"
+#define MyAppURL "https://kidlearn.giamat13.com/"
 #define RuntimeFileName "windowsdesktop-runtime-win-x64.exe"
 ; Must match ExtensionOrigin in desktop/shared/NativeMessaging.cs and "key" in desktop/extension/manifest.json
 #define ExtensionId "ojlnaidcaijnkidndnogplnedifkjmjb"

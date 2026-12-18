@@ -6,7 +6,7 @@ namespace Kidlearn.Tray;
 internal static class Program
 {
     // חייב להיות זהה ל-KIDLEARN_URL בתוסף (desktop/extension/newtab.js)
-    public const string KidlearnUrl = "https://giamat13.github.io/Kidlearn/";
+    public const string KidlearnUrl = "https://kidlearn.giamat13.com/";
 
     private const string SingleInstanceName = "Kidlearn.Tray.SingleInstance";
 

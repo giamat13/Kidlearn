@@ -10,7 +10,7 @@ const CHANNEL = "kidlearn-bridge";
 const ATTRIBUTE = "kidlearnBridge";
 
 // כתובות שבהן יש אפליקציה לבדוק: האתר ב-GitHub Pages, ופיתוח מקומי בכל פורט
-const APP_PAGE = location.origin === "https://giamat13.github.io" ||
+const APP_PAGE = location.origin === "https://kidlearn.giamat13.com" ||
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(location.origin);
 
 let connection = APP_PAGE ? "checking" : "extension-only";

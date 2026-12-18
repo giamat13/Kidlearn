@@ -54,7 +54,7 @@ internal static class MediaCache
             ConnectTimeout = TimeSpan.FromSeconds(15),
         };
         var client = new HttpClient(handler) { Timeout = TimeSpan.FromMinutes(30) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("KidlearnPodcastPlayer/1.0 (+https://giamat13.github.io/Kidlearn/)");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("KidlearnPodcastPlayer/1.0 (+https://kidlearn.giamat13.com/)");
         return client;
     }
 

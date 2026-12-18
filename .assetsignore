@@ -1,0 +1,17 @@
+desktop
+.github
+.git
+.claude
+.sixth
+.firebase
+.playwright-mcp
+wrangler.jsonc
+.assetsignore
+firebase.json
+firestore.rules
+CLAUDE.md
+CONTRIBUTING.md
+TODO.md
+redirect
+firebase-debug.log
+.agent-dashboard
