@@ -46,6 +46,9 @@
     .error[hidden] { display: none; }
     .submit { box-sizing: border-box; width: 100%; height: 58px; border: 0; border-radius: 999px; background: #C2185B; color: #FFFFFF; font-size: 21px; font-weight: 700; cursor: pointer; }
     .submit:disabled { background: #E9E2EA; color: #5B5366; cursor: not-allowed; }
+    .google-btn { box-sizing: border-box; width: 100%; height: 58px; margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 2px solid #CFC6BE; border-radius: 999px; background: #FFFFFF; color: #2B2433; font-size: 19px; font-weight: 700; cursor: pointer; }
+    .google-btn:focus-visible { outline: 3px solid #FF6B9D; outline-offset: 2px; }
+    .or { margin-top: 14px; text-align: center; color: #5B5366; font-size: 16px; }
     .switch { margin-top: 24px; text-align: center; font-size: 18px; color: #5B5366; }
     .switch button { margin-inline-start: 6px; min-height: 44px; padding: 0 6px; border: 0; background: none; color: #A3134A; font-size: 18px; font-weight: 700; text-decoration: underline; cursor: pointer; }
     .hidden { display: none !important; }
@@ -93,6 +96,10 @@
                 <h2>ברוכים השבים</h2>
                 <p class="sub">התחברו לחשבון כדי להמשיך מאיפה שעצרתם.</p>
             </div>
+            <div id="google-head" class="hidden">
+                <h2>עוד רגע מסיימים</h2>
+                <p class="sub">התחברתם עם Google. בחרו שם משתמש, ונמלא את שאר הפרטים.</p>
+            </div>
             <div id="signup-head" class="hidden">
                 <h2>חשבון חדש</h2>
                 <p class="sub">כמה פרטים קצרים, ונתחיל לשחק.</p>
@@ -135,7 +142,7 @@
                     </div>
                 </div>
 
-                <div class="field">
+                <div class="field" id="password-field">
                     <label for="password">סיסמה</label>
                     <div class="control">
                         <span class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B5366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
@@ -150,6 +157,14 @@
 
                 <button type="submit" class="submit" id="submit">כניסה</button>
             </form>
+
+            <div id="google-area">
+                <div class="or">או</div>
+                <button type="button" class="google-btn" id="google-signin">
+                    <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+                    כניסה עם Google
+                </button>
+            </div>
 
             <div class="switch" id="switch-login">
                 אין לכם חשבון עדיין?
@@ -196,13 +211,24 @@
 
     function setMode(next) {
         mode = next;
-        const isSignup = mode === 'signup';
+        const isSignup = mode === 'signup' || mode === 'google';
         document.getElementById('login-head').classList.toggle('hidden', isSignup);
         document.getElementById('signup-head').classList.toggle('hidden', !isSignup);
         document.getElementById('signup-fields').classList.toggle('hidden', !isSignup);
         document.getElementById('switch-login').classList.toggle('hidden', isSignup);
         document.getElementById('switch-signup').classList.toggle('hidden', !isSignup);
-        submit.textContent = isSignup ? 'יצירת חשבון' : 'כניסה';
+        const isGoogle = mode === 'google';
+        document.getElementById('google-head').classList.toggle('hidden', !isGoogle);
+        if (isGoogle) {
+            document.getElementById('login-head').classList.add('hidden');
+            document.getElementById('signup-head').classList.add('hidden');
+            document.getElementById('signup-fields').classList.remove('hidden');
+            document.getElementById('switch-login').classList.add('hidden');
+            document.getElementById('switch-signup').classList.add('hidden');
+        }
+        document.getElementById('password-field').classList.toggle('hidden', isGoogle);
+        document.getElementById('google-area').classList.toggle('hidden', isGoogle);
+        submit.textContent = isSignup || isGoogle ? 'יצירת חשבון' : 'כניסה';
         passwordInput.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
         errorBox.hidden = true;
     }
@@ -225,6 +251,10 @@
             'auth/email-already-in-use': 'שם המשתמש הזה כבר תפוס. נסו שם אחר.',
             'auth/weak-password': 'הסיסמה קצרה מדי. צריך לפחות 6 תווים.',
             'auth/too-many-requests': 'היו יותר מדי ניסיונות. נסו שוב מאוחר יותר.',
+            'auth/popup-closed-by-user': 'החלון של Google נסגר לפני שסיימתם. נסו שוב.',
+            'auth/cancelled-popup-request': 'החלון של Google נסגר לפני שסיימתם. נסו שוב.',
+            'auth/popup-blocked': 'הדפדפן חסם את החלון של Google. אפשרו חלונות קופצים ונסו שוב.',
+            'auth/operation-not-allowed': 'כניסה עם Google עוד לא הופעלה באתר.',
             'auth/network-request-failed': 'אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב.',
         };
         if (e && e.code && codes[e.code]) return codes[e.code];
@@ -255,7 +285,9 @@
         busy = true;
         submit.disabled = true;
         try {
-            if (mode === 'signup') {
+            if (mode === 'google') {
+                await KidLearn.completeGoogleProfile(username, nameInput.value, gradeSelect.value);
+            } else if (mode === 'signup') {
                 await KidLearn.signUp(username, password, nameInput.value, gradeSelect.value);
             } else {
                 await KidLearn.logIn(username, password);
@@ -264,6 +296,20 @@
         } catch (e) {
             busy = false;
             submit.disabled = false;
+            showError(friendlyError(e));
+        }
+    });
+
+    document.getElementById('google-signin').addEventListener('click', async () => {
+        if (busy) return;
+        errorBox.hidden = true;
+        busy = true;
+        try {
+            const { needsProfile } = await KidLearn.signInWithGoogle();
+            busy = false;
+            if (needsProfile) { setMode('google'); usernameInput.focus(); } else goNext();
+        } catch (e) {
+            busy = false;
             showError(friendlyError(e));
         }
     });

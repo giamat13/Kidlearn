@@ -6,3 +6,4 @@ firebase-debug.log
 .playwright-mcp/
 .wrangler/
 .agent-dashboard/
+node_modules/

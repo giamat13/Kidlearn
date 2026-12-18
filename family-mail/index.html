@@ -179,6 +179,23 @@
     </div>
   </details>
 
+  <details id="mail-settings" hidden>
+    <summary>📧 המייל שלי</summary>
+    <div class="sheet">
+      <p>הכתובת שלי: <b id="kid-address" dir="ltr"></b></p>
+      <p class="muted">המכתבים יוצאים מהכתובת הזאת. כשבני המשפחה משיבים למייל, התשובה מגיעה לכאן.</p>
+      <div class="row" style="flex-wrap:wrap">
+        <button type="button" class="secondary" id="link-google">🔗 חיבור חשבון Google (כדי להיכנס עם Google)</button>
+        <span class="muted" id="google-status"></span>
+      </div>
+      <div class="row" style="flex-wrap:wrap">
+        <button type="button" class="secondary" id="connect-gmail">📮 לשלוח מה-Gmail שלי</button>
+        <button type="button" class="secondary" id="disconnect-gmail" hidden>להפסיק לשלוח מה-Gmail</button>
+      </div>
+      <p class="muted" id="gmail-status"></p>
+    </div>
+  </details>
+
   <details id="contacts-settings" hidden>
     <summary>👪 ניהול אנשי קשר (הורים)</summary>
     <div class="sheet">
@@ -272,11 +289,52 @@ KidLearn.onAuthChange(async (profile) => {
   if (profile) {
     document.getElementById("avatar-settings").hidden = false;
     renderAvatarPicker(profile.avatarEmoji);
+    renderMailSettings();
     await loadContacts();
     await loadSent();
     await loadInbox();
   }
 });
+
+async function renderMailSettings() {
+  document.getElementById("mail-settings").hidden = false;
+  document.getElementById("kid-address").textContent = KidLearn.kidEmailAddress() || "";
+  const google = KidLearn.googleEmail();
+  document.getElementById("link-google").hidden = !!google;
+  document.getElementById("google-status").textContent = google ? `✅ אפשר להיכנס עם Google (${google})` : "";
+  await KidLearn.mailSettingsReady();
+  const gmail = KidLearn.connectedGmail();
+  document.getElementById("connect-gmail").hidden = !!gmail;
+  document.getElementById("disconnect-gmail").hidden = !gmail;
+  document.getElementById("gmail-status").textContent = gmail
+    ? `✅ המכתבים יוצאים מ-${gmail}. לפעמים Google תבקש לאשר שוב לפני שליחה.`
+    : "אם יש לך Gmail, אפשר לשלוח ממנו במקום מהכתובת של KidLearn.";
+}
+
+function googleError(e) {
+  const codes = {
+    "auth/credential-already-in-use": "חשבון ה-Google הזה כבר מחובר לחשבון KidLearn אחר.",
+    "auth/provider-already-linked": "כבר יש חשבון Google מחובר.",
+    "auth/popup-closed-by-user": "החלון של Google נסגר לפני שסיימתם.",
+    "auth/popup-blocked": "הדפדפן חסם את החלון של Google. אפשרו חלונות קופצים ונסו שוב.",
+    "auth/user-mismatch": "בחרו את אותו חשבון Google שמחובר ל-KidLearn.",
+    "auth/operation-not-allowed": "כניסה עם Google עוד לא הופעלה באתר.",
+  };
+  return (e && codes[e.code]) || (e && /[\u0590-\u05FF]/.test(e.message || "") && e.message) || "משהו לא עבד, נסו שוב.";
+}
+
+document.getElementById("link-google").onclick = async () => {
+  try { await KidLearn.linkGoogle(); } catch (e) { alert(googleError(e)); }
+  renderMailSettings();
+};
+document.getElementById("connect-gmail").onclick = async () => {
+  try { await KidLearn.connectGmail(); } catch (e) { alert(googleError(e)); }
+  renderMailSettings();
+};
+document.getElementById("disconnect-gmail").onclick = async () => {
+  await KidLearn.disconnectGmail();
+  renderMailSettings();
+};
 
 const AVATARS = ["🙂", "😄", "🥳", "🦄", "🐶", "🐱", "🦋", "🐻", "🌟", "🌈"];
 function renderAvatarPicker(current) {

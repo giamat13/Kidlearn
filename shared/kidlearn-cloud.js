@@ -3,6 +3,8 @@
 // CDN scripts and shared/kidlearn-firebase-config.js, then call KidLearn.init().
 (function () {
   const AUTH_DOMAIN_SUFFIX = "@kidlearn.local";
+  // Every kid gets <username>@MAIL_DOMAIN; replies go to <username>+<messageId>@MAIL_DOMAIN (worker/index.js)
+  const MAIL_DOMAIN = "kidlearn.giamat13.com";
 
   function usernameToAuthEmail(username) {
     const clean = String(username || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
@@ -49,6 +51,14 @@
       }
       const snap = await db.collection("users").doc(user.uid).get();
       const stored = snap.data() || {};
+      // Signed in with Google for the first time: no profile yet. Counts as signed out until the
+      // login page has asked for username, name and grade (completeGoogleProfile).
+      if (!snap.exists && isGoogleUser(user)) {
+        currentProfile = null;
+        authListeners.forEach((cb) => cb(null));
+        return;
+      }
+      mailReady = loadMailSettings(user.uid);
       currentProfile = {
         uid: user.uid,
         username: stored.username || (user.email || "").split("@")[0],
@@ -81,6 +91,12 @@
       throw new Error("צריך לבחור כיתה");
     }
     const cred = await auth.createUserWithEmailAndPassword(usernameToAuthEmail(username), password);
+    // A Google account may already own this username (Auth only knows password accounts by name)
+    const taken = await db.collection("usernames").doc(username.trim().toLowerCase()).get().catch(() => null);
+    if (taken && taken.exists && taken.data().uid !== cred.user.uid) {
+      await cred.user.delete();
+      throw new Error("שם המשתמש הזה כבר תפוס. נסו שם אחר.");
+    }
     // name and grade are written in the same call as the username, so a new profile is never half-filled
     await db.collection("users").doc(cred.user.uid).set({
       username: username.trim().toLowerCase(),
@@ -96,7 +112,162 @@
     await auth.signInWithEmailAndPassword(usernameToAuthEmail(username), password);
   }
 
+  // ---- Google sign-in -------------------------------------------------------------
+  const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.send";
+
+  function isGoogleUser(user) {
+    return !!user && user.providerData.some((p) => p.providerId === "google.com");
+  }
+
+  // Returns { needsProfile: true } the first time, so the login page asks for username, name and grade
+  async function signInWithGoogle() {
+    const result = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    const snap = await db.collection("users").doc(result.user.uid).get();
+    return { needsProfile: !snap.exists };
+  }
+
+  async function completeGoogleProfile(username, displayName, grade) {
+    if (!auth.currentUser) throw new Error("צריך להתחבר עם Google קודם");
+    username = String(username || "").trim().toLowerCase();
+    if (!isValidUsername(username)) throw new Error("שם משתמש חייב להיות 3-20 תווים באנגלית/מספרים בלבד");
+    if (!isValidDisplayName(displayName)) throw new Error("צריך להזין שם (עד 30 תווים)");
+    if (!isValidGrade(grade)) throw new Error("צריך לבחור כיתה");
+    const uid = auth.currentUser.uid;
+    // A password account owns the address username@kidlearn.local; a Google account claims the name in usernames/
+    const taken = await db.collection("usernames").doc(username).get();
+    if (taken.exists && taken.data().uid !== uid) throw new Error("שם המשתמש הזה כבר תפוס. נסו שם אחר.");
+    const methods = await auth.fetchSignInMethodsForEmail(usernameToAuthEmail(username)).catch(() => []);
+    if (methods.length) throw new Error("שם המשתמש הזה כבר תפוס. נסו שם אחר.");
+    await db.collection("users").doc(uid).set({
+      username, displayName: displayName.trim(), grade,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+    await ensureUsernameIndex(uid, username);
+    await auth.currentUser.reload();
+    // onAuthStateChanged does not fire again for the same user: publish the new profile here
+    currentProfile = { uid, username, avatarEmoji: "🙂", displayName: displayName.trim(), grade };
+    mailReady = loadMailSettings(uid);
+    authListeners.forEach((cb) => cb(currentProfile));
+  }
+
+  // Lets a username+password account also sign in with Google from now on
+  async function linkGoogle() {
+    requireAuth();
+    if (isGoogleUser(auth.currentUser)) return auth.currentUser.providerData.find((p) => p.providerId === "google.com").email;
+    const result = await auth.currentUser.linkWithPopup(new firebase.auth.GoogleAuthProvider());
+    return result.user.providerData.find((p) => p.providerId === "google.com").email;
+  }
+
+  function googleEmail() {
+    const u = auth && auth.currentUser;
+    const g = u && u.providerData.find((p) => p.providerId === "google.com");
+    return g ? g.email : null;
+  }
+
+  // ---- The kid's own Gmail (optional) ---------------------------------------------
+  // Stored in users/{uid}/saves/mail-settings = { gmail: "kid@gmail.com" | null }.
+  // The Gmail access token lasts an hour and is kept for this tab only (sessionStorage).
+  let mailSettings = {};
+  let mailReady = Promise.resolve();
+  const GMAIL_TOKEN_KEY = "kidlearn-gmail-token";
+
+  async function loadMailSettings(uid) {
+    try {
+      const snap = await db.collection("users").doc(uid).collection("saves").doc("mail-settings").get();
+      mailSettings = snap.data() || {};
+    } catch (e) { mailSettings = {}; }
+  }
+
+  function kidEmailAddress() {
+    return currentProfile && currentProfile.username ? currentProfile.username + "@" + MAIL_DOMAIN : null;
+  }
+
+  function connectedGmail() {
+    return mailSettings.gmail || null;
+  }
+
+  function mailSettingsReady() {
+    return mailReady;
+  }
+
+  function gmailProvider() {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.addScope(GMAIL_SCOPE);
+    if (mailSettings.gmail) provider.setCustomParameters({ login_hint: mailSettings.gmail });
+    return provider;
+  }
+
+  // Needs a click (opens Google's window). Links Google to the account if it is not linked yet.
+  async function requestGmailToken() {
+    requireAuth();
+    const result = isGoogleUser(auth.currentUser)
+      ? await auth.currentUser.reauthenticateWithPopup(gmailProvider())
+      : await auth.currentUser.linkWithPopup(gmailProvider());
+    const token = result.credential && result.credential.accessToken;
+    if (!token) throw new Error("לא קיבלנו הרשאה לשלוח מה-Gmail");
+    sessionStorage.setItem(GMAIL_TOKEN_KEY, JSON.stringify({ token, exp: Date.now() + 50 * 60 * 1000 }));
+    return { token, email: result.user.providerData.find((p) => p.providerId === "google.com").email };
+  }
+
+  async function connectGmail() {
+    const { email } = await requestGmailToken();
+    mailSettings = { gmail: email };
+    await db.collection("users").doc(auth.currentUser.uid).collection("saves").doc("mail-settings").set(mailSettings);
+    return email;
+  }
+
+  async function disconnectGmail() {
+    requireAuth();
+    mailSettings = { gmail: null };
+    sessionStorage.removeItem(GMAIL_TOKEN_KEY);
+    await db.collection("users").doc(auth.currentUser.uid).collection("saves").doc("mail-settings").set(mailSettings);
+  }
+
+  async function gmailToken() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(GMAIL_TOKEN_KEY) || "null");
+      if (saved && saved.exp > Date.now()) return saved.token;
+    } catch (e) { /* fall through to a new token */ }
+    return (await requestGmailToken()).token;
+  }
+
+  function utf8Base64(s) {
+    return btoa(unescape(encodeURIComponent(s)));
+  }
+
+  async function sendViaGmail(token, { to, toName, subject, html, replyTo }) {
+    const raw = [
+      `To: =?UTF-8?B?${utf8Base64(toName || "")}?= <${to}>`,
+      `Reply-To: ${replyTo}`,
+      `Subject: =?UTF-8?B?${utf8Base64(subject)}?=`,
+      "MIME-Version: 1.0",
+      "Content-Type: text/html; charset=UTF-8",
+      "Content-Transfer-Encoding: base64",
+      "",
+      utf8Base64(html),
+    ].join("\r\n");
+    const res = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+      method: "POST",
+      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ raw: utf8Base64(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") }),
+    });
+    if (res.status === 401) sessionStorage.removeItem(GMAIL_TOKEN_KEY);
+    if (!res.ok) throw new Error("השליחה מה-Gmail לא הצליחה. נסו שוב.");
+  }
+
+  function letterHtml(fromName, avatar, subject, link) {
+    const e = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    return `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:16px;line-height:1.7;color:#333;max-width:480px;margin:0 auto">` +
+      `<div style="background:linear-gradient(90deg,#FF6B9D,#FF8AB3);padding:16px;border-radius:12px 12px 0 0;text-align:center">` +
+      `<span style="font-size:22px;color:#fff;font-weight:bold">💌 מכתב מ-${e(avatar)} ${e(fromName)}</span></div>` +
+      `<div style="background:#FFF5F8;padding:20px;border-radius:0 0 12px 12px"><p style="font-weight:bold;margin:0 0 20px 0">${e(subject)}</p>` +
+      `<div style="text-align:center"><a href="${e(link)}" style="display:inline-block;padding:12px 24px;background:#FF6B9D;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">💌 לצפייה במכתב</a></div>` +
+      `<p style="color:#777;font-size:13px;margin-top:20px;text-align:center">אפשר גם פשוט להשיב למייל הזה, והתשובה תגיע ישר ל-KidLearn.</p></div></div>`;
+  }
+
   function logOut() {
+    mailSettings = {};
+    sessionStorage.removeItem(GMAIL_TOKEN_KEY);
     return auth.signOut();
   }
 
@@ -215,14 +386,27 @@
     },
   };
 
-  // Sends straight from the browser via EmailJS (no server/Cloud Function needed,
-  // works on Firebase's free Spark plan). Requires shared/kidlearn-emailjs-config.js
-  // and the EmailJS SDK script to be loaded before KidLearn.init().
+  // From <username>@kidlearn.giamat13.com through the site's Worker (Resend). false = use the fallback.
+  async function sendViaKidAddress(contactId, messageId, subject) {
+    if (location.hostname !== MAIL_DOMAIN) return false;
+    try {
+      const res = await fetch("/api/send", {
+        method: "POST",
+        headers: { authorization: "Bearer " + (await auth.currentUser.getIdToken()), "content-type": "application/json" },
+        body: JSON.stringify({ contactId, messageId, subject }),
+      });
+      return res.ok;
+    } catch (e) { return false; }
+  }
+
+  // Sends through, in order: the kid's own Gmail (if connected), <username>@kidlearn.giamat13.com
+  // (Worker + Resend, free quota), then EmailJS (needs shared/kidlearn-emailjs-config.js and its SDK).
   async function sendFamilyMessage(contactId, subject, body, bgTheme, imageData) {
     requireAuth();
-    if (!window.emailjs || !window.KIDLEARN_EMAILJS_CONFIG) {
-      throw new Error("EmailJS לא הוגדר - ראו shared/kidlearn-emailjs-config.js");
-    }
+    // Before any other wait: if the kid's Gmail token expired, Google's window must open while the click still counts
+    const gmail = connectedGmail();
+    const token = gmail ? await gmailToken() : null;
+
     const uid = auth.currentUser.uid;
     const contactSnap = await db.collection("users").doc(uid).collection("contacts").doc(contactId).get();
     if (!contactSnap.exists) throw new Error("איש הקשר לא נמצא");
@@ -231,26 +415,35 @@
     const userSnap = await db.collection("users").doc(uid).get();
     const fromUsername = (userSnap.data() || {}).username || "ילד/ה מ-KidLearn";
     const fromAvatar = (userSnap.data() || {}).avatarEmoji || "🙂";
+    const fromName = (userSnap.data() || {}).displayName || fromUsername;
 
-    // Send first, and only record the message in history if EmailJS actually
-    // accepted it - otherwise a bad contact address (e.g. corrupted/typo'd
-    // email) would still show up as "sent" even though nothing went out.
+    // Send first, and only record the message in history if the email actually went out -
+    // otherwise a bad contact address would still show up as "sent" even though nothing went out.
     const messageRef = db.collection("messages").doc();
-    const replyLink = "https://kidlearn.giamat13.com/family-mail/reply.html?id=" + messageRef.id;
-    const { serviceId, templateId } = window.KIDLEARN_EMAILJS_CONFIG;
-    // The email itself only carries the subject and a link - the body, avatar,
-    // background and image are shown on reply.html, which we fully control.
-    // (Gmail and Outlook both block/strip base64 data: images in HTML email
-    // regardless of escaping, so there's no reliable way to inline the photo
-    // in the email itself without real image hosting.)
-    await window.emailjs.send(serviceId, templateId, {
-      to_email: contact.email,
-      to_name: contact.name,
-      from_username: fromUsername,
-      from_avatar: fromAvatar,
-      subject: `הודעה מ: ${fromUsername} ${subject || "הודעה חדשה"}`,
-      reply_link: replyLink,
-    });
+    const replyLink = "https://" + MAIL_DOMAIN + "/family-mail/reply.html?id=" + messageRef.id;
+    const replyTo = fromUsername + "+" + messageRef.id + "@" + MAIL_DOMAIN;
+    // The email itself only carries the subject and a link - the body, avatar, background and image
+    // are shown on reply.html. A reply to the email lands in the same thread (worker/index.js).
+    const fullSubject = `הודעה מ: ${fromName} ${subject || "הודעה חדשה"}`;
+
+    if (token) {
+      await sendViaGmail(token, { to: contact.email, toName: contact.name, subject: fullSubject, html: letterHtml(fromName, fromAvatar, fullSubject, replyLink), replyTo });
+    } else if (!(await sendViaKidAddress(contactId, messageRef.id, subject))) {
+      // Fallback (Resend not set up, over its free daily quota, or not on the live site): EmailJS as before
+      if (!window.emailjs || !window.KIDLEARN_EMAILJS_CONFIG) {
+        throw new Error("EmailJS לא הוגדר - ראו shared/kidlearn-emailjs-config.js");
+      }
+      const { serviceId, templateId } = window.KIDLEARN_EMAILJS_CONFIG;
+      await window.emailjs.send(serviceId, templateId, {
+        to_email: contact.email,
+        to_name: contact.name,
+        from_username: fromUsername,
+        from_avatar: fromAvatar,
+        subject: `הודעה מ: ${fromUsername} ${subject || "הודעה חדשה"}`,
+        reply_link: replyLink,
+        reply_to: replyTo,
+      });
+    }
 
     await messageRef.set({
       fromUid: uid,
@@ -461,6 +654,8 @@
 
   window.KidLearn = {
     init, onAuthChange, currentUser, signUp, logIn, logOut, linkEmail,
+    signInWithGoogle, completeGoogleProfile, linkGoogle, googleEmail,
+    kidEmailAddress, connectedGmail, mailSettingsReady, connectGmail, disconnectGmail,
     saveData, loadData, deleteData, contacts, sendFamilyMessage, listSentMessages,
     logDebugCode, listDebugLog, isKidLearnContact, sendFriendLetter, listFriendLetters, openFriendLetter,
     getUnseenReplies, markReplySeen, setAvatar, getGamesOff, setGameOff,
