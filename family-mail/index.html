@@ -754,7 +754,7 @@ function renderMessage(m) {
     envelope.className = "envelope";
     envelope.innerHTML = `
       <span class="icon">💌</span>
-      <div><b>ל${escapeHtml(m.toName)}:</b> ${escapeHtml(m.subject)}</div>
+      <div><b>${m.incoming ? "מ" : "ל"}${escapeHtml(m.toName)}:</b> ${escapeHtml(m.subject)}</div>
       <div class="muted">קיבלת תשובה!</div>
       <button class="open-btn">פתיחת התשובה 🎉</button>
     `;
@@ -783,7 +783,7 @@ function renderOpenMessage(m) {
   // entry in the thread - see messageEntries().
   const familyEntries = messageEntries(m).filter((e) => e.from === "family");
   const latestReply = familyEntries[familyEntries.length - 1];
-  div.innerHTML = `<div class="to">ל${escapeHtml(m.toName)}</div><div class="subject">${escapeHtml(m.subject)}</div>` +
+  div.innerHTML = `<div class="to">${m.incoming ? "מ" : "ל"}${escapeHtml(m.toName)}</div><div class="subject">${escapeHtml(m.subject)}</div>` +
     `<span class="msg-text">${escapeHtml(m.body)}</span> <button class="secondary speak-btn" type="button">🔊 הקראת ההודעה</button>` +
     (m.image ? `<img class="msg-img" src="${m.image}" alt="תמונה מצורפת">` : "") +
     (latestReply
@@ -913,7 +913,8 @@ window.KidLearnWallet && KidLearnWallet.onChange(updateMoneyRow);
 // then every entry appended to `thread` since (see reply.html).
 function messageEntries(m) {
   const millis = (ts) => (ts ? ts.toMillis() : 0);
-  const entries = [{ from: "kid", text: m.body, at: millis(m.createdAt), image: m.image || null }];
+  // An incoming email (worker/index.js) has no kid part
+  const entries = m.incoming ? [] : [{ from: "kid", text: m.body, at: millis(m.createdAt), image: m.image || null }];
   if (m.replyBody) entries.push({ from: "family", text: m.replyBody, at: millis(m.repliedAt) || millis(m.createdAt) });
   (m.thread || []).forEach((e) => entries.push(e));
   return entries;

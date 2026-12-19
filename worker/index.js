@@ -86,8 +86,57 @@ export function stripQuoted(text) {
   return out.join("\n").trim().slice(0, 5000);
 }
 
-async function handleEmail(message) {
-  const [, domain] = String(message.to).toLowerCase().split("@");
+// Google OAuth token for the service account in the FIREBASE_SA secret (JSON key). Bypasses rules: only used
+// to deliver fresh mail, after checking the sender is in the kid's contacts.
+async function adminToken(env) {
+  const sa = JSON.parse(env.FIREBASE_SA);
+  const b64 = (o) => btoa(typeof o === "string" ? o : String.fromCharCode(...new Uint8Array(o))).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  const now = Math.floor(Date.now() / 1000);
+  const unsigned = b64(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64(JSON.stringify({
+    iss: sa.client_email, scope: "https://www.googleapis.com/auth/datastore", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const der = Uint8Array.from(atob(sa.private_key.replace(/-----[^-]+-----|\s/g, "")), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const jwt = unsigned + "." + b64(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned)));
+  const res = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=" + jwt });
+  if (!res.ok) throw new Error("token failed: " + res.status);
+  return (await res.json()).access_token;
+}
+
+function emailText(email) {
+  return stripQuoted(email.text || (email.html || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, ""));
+}
+
+// A new email (not a reply) to <username>@...: delivered only if the sender is one of the kid's contacts
+async function handleFreshEmail(message, env, username) {
+  if (!env.FIREBASE_SA) { message.setReject("To write to a KidLearn kid, reply to an email you received from them."); return; }
+  const token = await adminToken(env);
+  const auth = { authorization: `Bearer ${token}`, "content-type": "application/json" };
+  const nameDoc = await getDoc(`usernames/${username.toLowerCase()}`, token);
+  const uid = nameDoc && str(nameDoc, "uid");
+  if (!uid) { message.setReject("No such KidLearn user."); return; }
+  const email = await PostalMime.parse(message.raw);
+  const senders = [String((email.from && email.from.address) || ""), String(message.from)].map((s) => s.toLowerCase()).filter(Boolean);
+  const [contactsRes, user] = await Promise.all([fetch(`${DOCS}/users/${uid}/contacts?pageSize=300`, { headers: auth }).then((r) => r.json()), getDoc(`users/${uid}`, token)]);
+  const contact = (contactsRes.documents || []).find((d) => senders.includes(str(d, "email").toLowerCase()));
+  if (!contact || !user) { message.setReject("This KidLearn kid only gets mail from their contacts."); return; }
+  const text = emailText(email) || String(email.subject || "").trim();
+  if (!text) return;
+  const now = new Date().toISOString();
+  const s = (v) => ({ stringValue: v });
+  const entry = { mapValue: { fields: { from: s("family"), text: s(text), at: { integerValue: String(Date.now()) }, via: s("email") } } };
+  // Same shape as a kid's letter (shared/kidlearn-cloud.js), with the kid's part empty and the mail as the first reply
+  const res = await fetch(`${DOCS}/messages`, { method: "POST", headers: auth, body: JSON.stringify({ fields: {
+    fromUid: s(uid), fromName: s(str(user, "displayName") || username), fromUsername: s(str(user, "username")), fromAvatar: s(str(user, "avatarEmoji") || "🙂"),
+    toName: s(str(contact, "name")), toEmail: s(str(contact, "email")), subject: s(String(email.subject || "מכתב חדש").slice(0, 200)), body: s(""),
+    incoming: { booleanValue: true }, replied: { booleanValue: true }, replySeenByKid: { booleanValue: false },
+    thread: { arrayValue: { values: [entry] } }, createdAt: { timestampValue: now }, repliedAt: { timestampValue: now } } }) });
+  if (!res.ok) throw new Error("Firestore create failed: " + res.status + " " + (await res.text()).slice(0, 300));
+}
+
+async function handleEmail(message, env) {
+  const [local, domain] = String(message.to).toLowerCase().split("@");
+  if (domain === DOMAIN && /^[a-z0-9_]{3,20}$/.test(local)) return handleFreshEmail(message, env, local);
   const m = /^([a-z0-9_]{3,20})\+([a-z0-9]{20})$/i.exec(String(message.to).split("@")[0]);
   if (domain !== DOMAIN || !m) {
     message.setReject("To write to a KidLearn kid, reply to an email you received from them.");
@@ -106,8 +155,7 @@ async function handleEmail(message) {
     message.setReject("Only the person this letter was sent to can reply.");
     return;
   }
-  let text = email.text || (email.html || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "");
-  text = stripQuoted(text);
+  const text = emailText(email);
   if (!text) return;
 
   const name = `projects/${PROJECT}/databases/(default)/documents/messages/${messageId}`;
@@ -136,6 +184,6 @@ export default {
     return env.ASSETS.fetch(request);
   },
   async email(message, env) {
-    await handleEmail(message);
+    await handleEmail(message, env);
   },
 };
