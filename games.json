@@ -1,55 +1,6 @@
 {
   "categories": [
     {
-      "id": "he",
-      "title": "עברית",
-      "subtitle": "כלים ללימוד אותיות, מילים ומגנטים",
-      "icon": "🇮🇱",
-      "color": "linear-gradient(90deg, #FF6B9D, #FF8AB3)"
-    },
-    {
-      "id": "english",
-      "title": "אנגלית",
-      "subtitle": "כלים ללימוד אנגלית ומשאבים חיצוניים",
-      "icon": "🇺🇸",
-      "color": "linear-gradient(90deg, #60A5FA, #7DD3FC)"
-    },
-    {
-      "id": "math",
-      "title": "חשבון",
-      "subtitle": "לימוד צבעים ומספרים",
-      "icon": "🔢",
-      "color": "linear-gradient(90deg, #34D399, #5EEAD4)"
-    },
-    {
-      "id": "knowledge",
-      "title": "ידע כללי",
-      "subtitle": "עובדות מהנות",
-      "icon": "🧠",
-      "color": "linear-gradient(90deg, #F59E0B, #FCD34D)"
-    },
-    {
-      "id": "science",
-      "title": "מדעים",
-      "subtitle": "משחקי מדע לכל הכיתות",
-      "icon": "🔬",
-      "color": "linear-gradient(90deg, #14B8A6, #0EA5E9)"
-    },
-    {
-      "id": "media",
-      "title": "שירים, פודקאסטים וסדרות",
-      "subtitle": "מקשיבים, צופים ולומדים",
-      "icon": "📺",
-      "color": "linear-gradient(90deg, #8B5CF6, #EC4899)"
-    },
-    {
-      "id": "games",
-      "title": "משחקים",
-      "subtitle": "משחקים חינוכיים לזיכרון ואותיות",
-      "icon": "🎮",
-      "color": "linear-gradient(90deg, #FEC163, #FBBF24)"
-    },
-    {
       "id": "gan-chova",
       "title": "הכנה לכיתה א'",
       "subtitle": "הכנה חובה לכניסה לכיתה א' עם כל הכלים הדרושים",
@@ -57,11 +8,46 @@
       "color": "linear-gradient(90deg, #EC4899, #F43F5E)"
     },
     {
-      "id": "family",
-      "title": "משפחה",
-      "subtitle": "כלים לתקשורת עם המשפחה",
-      "icon": "💌",
-      "color": "linear-gradient(90deg, #FB7185, #FDA4AF)"
+      "id": "he",
+      "title": "עברית",
+      "subtitle": "אותיות, ניקוד, קריאה, כתיבה ואיות",
+      "icon": "🇮🇱",
+      "color": "linear-gradient(90deg, #FF6B9D, #FF8AB3)"
+    },
+    {
+      "id": "english",
+      "title": "אנגלית",
+      "subtitle": "דקדוק, אוצר מילים וחידונים",
+      "icon": "🇺🇸",
+      "color": "linear-gradient(90deg, #60A5FA, #7DD3FC)"
+    },
+    {
+      "id": "math",
+      "title": "חשבון",
+      "subtitle": "מספרים, חיבור, כפל, שעון וכסף",
+      "icon": "🔢",
+      "color": "linear-gradient(90deg, #34D399, #5EEAD4)"
+    },
+    {
+      "id": "knowledge",
+      "title": "ידע וטכנולוגיה",
+      "subtitle": "עובדות מהנות ותכנות",
+      "icon": "🧠",
+      "color": "linear-gradient(90deg, #F59E0B, #FCD34D)"
+    },
+    {
+      "id": "games",
+      "title": "משחקים ויצירה",
+      "subtitle": "זיכרון, בנייה, צביעה ויצירה",
+      "icon": "🎮",
+      "color": "linear-gradient(90deg, #FEC163, #FBBF24)"
+    },
+    {
+      "id": "media",
+      "title": "שירים, פודקאסטים וסדרות",
+      "subtitle": "שירים, פודקאסטים וסדרות",
+      "icon": "📺",
+      "color": "linear-gradient(90deg, #8B5CF6, #EC4899)"
     },
     {
       "id": "world",
@@ -69,6 +55,13 @@
       "subtitle": "דברים אמיתיים שקורים עכשיו בעולם",
       "icon": "🌍",
       "color": "linear-gradient(90deg, #38BDF8, #22D3EE)"
+    },
+    {
+      "id": "family",
+      "title": "משפחה",
+      "subtitle": "כלים לתקשורת עם המשפחה",
+      "icon": "💌",
+      "color": "linear-gradient(90deg, #FB7185, #FDA4AF)"
     }
   ],
   "items": [
@@ -79,8 +72,7 @@
       "icon": "🔤",
       "url": "Letters-game/index.html",
       "categories": [
-        "he",
-        "games"
+        "he"
       ],
       "grade": [
         "kindergarten",
@@ -99,9 +91,7 @@
       "icon": "🧊",
       "url": "the magical fridge/index.html",
       "categories": [
-        "he",
-        "games",
-        "knowledge"
+        "he"
       ],
       "grade": [
         "preschool",
@@ -122,8 +112,8 @@
       "icon": "⏰",
       "url": "https://giamat13.github.io/homework-easy-times",
       "categories": [
-        "english",
-        "he"
+        "he",
+        "english"
       ],
       "grade": [
         "first",
@@ -248,8 +238,7 @@
       "icon": "✍️",
       "url": "dictation-game/index.html",
       "categories": [
-        "he",
-        "games"
+        "he"
       ],
       "grade": [
         "first",
@@ -289,7 +278,6 @@
       "icon": "🚀",
       "url": "https://giamat13.github.io/space-game/",
       "categories": [
-        "science",
         "games"
       ],
       "grade": [
@@ -320,8 +308,7 @@
       "url": "series/index.html?config=data/secrets-series.json",
       "playlistUrl": "https://www.youtube.com/playlist?list=PLCEfoQuDNmplcZ4FLYIO9bEvtdzs2fo39",
       "categories": [
-        "media",
-        "he"
+        "media"
       ],
       "grade": [
         "kindergarten",
@@ -406,9 +393,7 @@
       "icon": "🧠",
       "url": "memory-game/index.html",
       "categories": [
-        "games",
-        "he",
-        "math"
+        "games"
       ],
       "grade": [
         "kindergarten",
@@ -429,8 +414,7 @@
       "icon": "🔡",
       "url": "nikud-game/index.html",
       "categories": [
-        "he",
-        "games"
+        "he"
       ],
       "grade": [
         "kindergarten",
@@ -449,8 +433,7 @@
       "icon": "✖️",
       "url": "multiplication-game/index.html",
       "categories": [
-        "math",
-        "games"
+        "math"
       ],
       "grade": [
         "third",
@@ -469,7 +452,6 @@
       "icon": "🎨",
       "url": "coloring-pages/index.html",
       "categories": [
-        "math",
         "games"
       ],
       "grade": [
@@ -513,8 +495,7 @@
       "icon": "🎨",
       "url": "Ruler-design/index.html",
       "categories": [
-        "games",
-        "he"
+        "games"
       ],
       "grade": [
         "preschool",
@@ -535,9 +516,7 @@
       "icon": "🧠",
       "url": "memory-english/index.html",
       "categories": [
-        "games",
-        "english",
-        "he"
+        "english"
       ],
       "grade": [
         "fifth",
@@ -557,8 +536,7 @@
       "icon": "➕",
       "url": "math-addition-subtraction/index.html",
       "categories": [
-        "math",
-        "games"
+        "math"
       ],
       "grade": [
         "first",
@@ -577,8 +555,7 @@
       "icon": "📖",
       "url": "first-reading-game/index.html",
       "categories": [
-        "he",
-        "games"
+        "he"
       ],
       "grade": [
         "kindergarten",
@@ -602,8 +579,7 @@
         "desktop"
       ],
       "categories": [
-        "he",
-        "games"
+        "he"
       ],
       "grade": [
         "kindergarten",
@@ -622,8 +598,7 @@
         "desktop"
       ],
       "categories": [
-        "he",
-        "games"
+        "he"
       ],
       "grade": [
         "kindergarten",
@@ -727,8 +702,7 @@
       "icon": "🧮",
       "url": "math-adventure/index.html",
       "categories": [
-        "math",
-        "games"
+        "math"
       ],
       "grade": [
         "first",
@@ -786,8 +760,7 @@
       "icon": "💌",
       "url": "family-mail/index.html",
       "categories": [
-        "family",
-        "games"
+        "family"
       ],
       "grade": [
         "kindergarten",
@@ -906,8 +879,7 @@
       "icon": "🕐",
       "url": "clock-game/index.html",
       "categories": [
-        "math",
-        "games"
+        "math"
       ],
       "grade": [
         "first",
@@ -927,8 +899,7 @@
       "icon": "⚖️",
       "url": "compare-game/index.html",
       "categories": [
-        "math",
-        "games"
+        "math"
       ],
       "grade": [
         "kindergarten",
@@ -948,8 +919,7 @@
       "icon": "🪙",
       "url": "money-game/index.html",
       "categories": [
-        "math",
-        "games"
+        "math"
       ],
       "grade": [
         "first",
@@ -969,8 +939,7 @@
       "icon": "🏘️",
       "url": "city-game/index.html",
       "categories": [
-        "games",
-        "math"
+        "games"
       ],
       "grade": [
         "first",
@@ -991,8 +960,7 @@
       "icon": "🔌",
       "url": "microbit-game/index.html",
       "categories": [
-        "games",
-        "science"
+        "knowledge"
       ],
       "grade": [
         "first",
