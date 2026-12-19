@@ -62,6 +62,14 @@
   button.secondary:active{box-shadow:0 1px 0 #d8c69c}
   button:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
 
+  #to-contact{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  #to-contact label{cursor:pointer;margin:0}
+  #to-contact input{position:absolute;opacity:0;pointer-events:none}
+  #to-contact span{display:inline-block;padding:7px 14px;border-radius:999px;border:2px solid var(--postal,#b44);
+    background:#fff;color:var(--postal,#b44);font-size:14px;font-weight:600;transition:.15s}
+  #to-contact input:checked+span{background:var(--postal,#b44);color:#fff}
+  #to-contact input:checked+span::before{content:"✓ "}
+  #to-contact input:focus-visible+span{outline:3px solid #6af}
   #send{width:100%;margin-top:10px;font-size:15px;padding:13px}
   .row{display:flex;gap:8px;align-items:center}
   .row[hidden]{display:none}
@@ -217,7 +225,7 @@
 
   <div id="compose-section" class="sheet tilt-r" hidden>
     <h3>✍️ כתיבת מכתב</h3>
-    <select id="to-contact"></select>
+    <div id="to-contact"></div>
     <div class="row" id="money-row" hidden>
       <span>💰 לצרף כסף Kidlearn:</span>
       <input type="number" id="send-money" min="0" step="1" value="0" style="width:90px">
@@ -353,11 +361,16 @@ function renderAvatarPicker(current) {
   });
 }
 
+function selectedContactIds() {
+  return [...document.querySelectorAll("#to-contact input:checked")].map((i) => i.value);
+}
+
 async function loadContacts() {
   contacts = await KidLearn.contacts.list();
   const list = document.getElementById("contact-list");
   const select = document.getElementById("to-contact");
   list.innerHTML = "";
+  const checked = new Set(selectedContactIds());
   select.innerHTML = "";
   contacts.forEach((c) => {
     const li = document.createElement("li");
@@ -381,10 +394,16 @@ async function loadContacts() {
     li.appendChild(actions);
     list.appendChild(li);
 
-    const opt = document.createElement("option");
-    opt.value = c.id;
-    opt.textContent = c.name + (isKl ? " (KidLearn 💰)" : "");
-    select.appendChild(opt);
+    const lab = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.value = c.id;
+    cb.checked = checked.has(c.id) || contacts.length === 1;
+    lab.appendChild(cb);
+    const sp = document.createElement("span");
+    sp.textContent = c.name + (isKl ? " 💰" : "");
+    lab.appendChild(sp);
+    select.appendChild(lab);
   });
   updateMoneyRow();
 
@@ -432,28 +451,46 @@ document.getElementById("add-contact").onclick = () => addContact("new-name", "n
 document.getElementById("add-contact-onboarding").onclick = () => addContact("new-name-onboarding", "new-email-onboarding");
 
 document.getElementById("send").onclick = async () => {
-  const contactId = document.getElementById("to-contact").value;
+  const ids = selectedContactIds();
   const subject = document.getElementById("subject").value.trim();
   const body = document.getElementById("body").value.trim();
   const status = document.getElementById("send-status");
-  if (!contactId || !body) { status.textContent = "צריך לבחור נמען ולכתוב הודעה"; return; }
+  if (!ids.length || !body) { status.textContent = "צריך לבחור נמען אחד לפחות ולכתוב הודעה"; return; }
   const sendBtn = document.getElementById("send");
   sendBtn.disabled = true;
   status.textContent = "שולח...";
   const stats = letterStats();
-  const contact = contacts.find((c) => c.id === contactId);
-  try {
-    if (contact && KidLearn.isKidLearnContact(contact)) {
-      // To a KidLearn user: no email, no writing bonus (so letters can't be used to farm coins)
-      const amount = Math.floor(+document.getElementById("send-money").value || 0);
-      if (amount < 0) throw new Error("הסכום לא תקין");
-      await KidLearn.sendFriendLetter(contact.email, { subject, body, bgTheme: selectedBg, image: selectedImage, amount });
-      document.getElementById("send-money").value = 0;
-      updateMoneyRow();
-    } else {
-      await KidLearn.sendFamilyMessage(contactId, subject, body, selectedBg, selectedImage);
-      rewardLetter(stats);
+  const failed = [];
+  let familySent = false;
+  let lastError = null;
+  for (const contactId of ids) {
+    const contact = contacts.find((c) => c.id === contactId);
+    try {
+      if (contact && KidLearn.isKidLearnContact(contact)) {
+        // To a KidLearn user: no email, no writing bonus (so letters can't be used to farm coins)
+        // Money is only offered with a single recipient (see updateMoneyRow)
+        const amount = ids.length === 1 ? Math.floor(+document.getElementById("send-money").value || 0) : 0;
+        if (amount < 0) throw new Error("הסכום לא תקין");
+        await KidLearn.sendFriendLetter(contact.email, { subject, body, bgTheme: selectedBg, image: selectedImage, amount });
+        document.getElementById("send-money").value = 0;
+      } else {
+        await KidLearn.sendFamilyMessage(contactId, subject, body, selectedBg, selectedImage);
+        familySent = true;
+      }
+      document.querySelector('#to-contact input[value="' + contactId + '"]').checked = false;
+    } catch (e) {
+      lastError = e;
+      failed.push(contact ? contact.name : contactId);
     }
+  }
+  if (familySent) rewardLetter(stats);
+  updateMoneyRow();
+  if (failed.length) {
+    // Successful recipients are unchecked, so tapping send again only retries the failed ones
+    status.textContent = "לא נשלח אל: " + failed.join(", ") + " (" + (lastError.text || lastError.message || lastError) + ") - בקשו ממבוגר שיעזור לכם.";
+    speak("המכתב לא נשלח לכולם. בקשו ממבוגר שיעזור לכם.");
+    if (failed.length < ids.length) await loadSent();
+  } else {
     status.textContent = "נשלח! 🎉";
     resetWriting();
     document.getElementById("body").value = "";
@@ -463,10 +500,6 @@ document.getElementById("send").onclick = async () => {
     document.getElementById("compose-section").className = "sheet tilt-r";
     clearImage();
     await loadSent();
-  } catch (e) {
-    updateMoneyRow();
-    status.textContent = "שגיאה: " + (e.text || e.message || e) + " - בקשו ממבוגר שיעזור לכם.";
-    speak("המכתב לא נשלח. בקשו ממבוגר שיעזור לכם.");
   }
   sendBtn.disabled = false;
 };
@@ -898,7 +931,8 @@ function renderOpenInbox(l, paid) {
 
 // Money row: only when the chosen recipient is a KidLearn user (not a real email)
 function updateMoneyRow() {
-  const contact = contacts.find((c) => c.id === document.getElementById("to-contact").value);
+  const ids = selectedContactIds();
+  const contact = ids.length === 1 ? contacts.find((c) => c.id === ids[0]) : null;
   const isKl = !!contact && KidLearn.isKidLearnContact(contact);
   document.getElementById("money-row").hidden = !isKl;
   const bal = window.KidLearnWallet ? KidLearnWallet.balance() : 0;
