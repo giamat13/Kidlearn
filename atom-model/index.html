@@ -15,7 +15,15 @@
 <div id="labs"></div>
 <nav id="bar"><button type="button" id="mn">הגדרות</button><label>מתכת<select id="sm"></select></label><label>אל־מתכת<select id="sx"></select></label></nav>
 <section id="panel" aria-live="polite"><h1 id="t"></h1><p id="y"></p><div id="opts"></div><div class="row"><button type="button" id="go"></button><button type="button" id="nx">זוג אחר</button></div></section>
-<div id="load">המודל לא נטען. הוא צריך תלת־ממד. נסו לרענן. <a href="../index.html">חזרה ל-KidLearn</a></div>
+<div id="load">טוענים את המודל… <a href="../index.html">חזרה ל-KidLearn</a></div>
+<script>
+(() => { // הודעה ברורה אם אין תלת־ממד בדפדפן או שקובץ לא הגיע
+  const text = t => { const l = document.getElementById('load'); if (l) l.firstChild.textContent = t + ' '; };
+  let gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch (e) { /* אין */ }
+  if (!gl) return text('הדפדפן הזה לא מציג תלת־ממד. נסו דפדפן אחר או מכשיר אחר.');
+  addEventListener('error', e => { if (e.message || e.target.type === 'module') text('משהו לא נטען. נסו לרענן.'); }, true);
+})();
+</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>

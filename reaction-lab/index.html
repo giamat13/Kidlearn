@@ -32,7 +32,7 @@
 <script src="../shared/study-materials.js"></script>
 <script src="../shared/kidlearn-study.js"></script>
 <script>
-window.LAB_FAIL = 'המעבדה לא נטענה. היא צריכה תלת־ממד. נסו לרענן. <a href="../index.html">חזרה ל-KidLearn</a>';
+window.LAB_FAIL = ((() => { try { return document.createElement('canvas').getContext('webgl2'); } catch (e) { return null; } })() ? 'משהו לא נטען. נסו לרענן.' : 'הדפדפן הזה לא מציג תלת־ממד. נסו דפדפן אחר או מכשיר אחר.') + ' <a href="../index.html">חזרה ל-KidLearn</a>';
 addEventListener('error', () => { const l = document.getElementById('load'); if (l && !document.querySelector('.kst')) l.innerHTML = window.LAB_FAIL; }, true);
 </script>
 <script src="assets.js"></script>
