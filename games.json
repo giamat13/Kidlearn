@@ -36,6 +36,13 @@
       "color": "linear-gradient(90deg, #F59E0B, #FCD34D)"
     },
     {
+      "id": "tanakh",
+      "title": "תנ\"ך",
+      "subtitle": "סיפורים מהתנ\"ך בתלת-ממד ובקומיקס",
+      "icon": "📜",
+      "color": "linear-gradient(90deg, #A0522D, #D4AF37)"
+    },
+    {
       "id": "games",
       "title": "משחקים ויצירה",
       "subtitle": "זיכרון, בנייה, צביעה ויצירה",
@@ -1033,7 +1040,7 @@
       "icon": "📜",
       "url": "tanakh-sim/index.html",
       "categories": [
-        "knowledge"
+        "tanakh"
       ],
       "grade": [
         "fourth",
