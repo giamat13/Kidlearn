@@ -1051,6 +1051,160 @@
         "tablet",
         "desktop"
       ]
+    },
+    {
+      "id": "zik-tower",
+      "title": "זיק והמגדל",
+      "description": "שומרים על המגדל מהמפלצות: כל תשובה נכונה היא ירייה. בוחרים חומר מוכן או מכניסים חומר משלכם.",
+      "icon": "🐉",
+      "url": "zik-tower/index.html",
+      "categories": [
+        "knowledge"
+      ],
+      "grade": [
+        "third",
+        "fourth",
+        "fifth",
+        "sixth",
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
+        "eleventh",
+        "twelfth"
+      ],
+      "devices": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    },
+    {
+      "id": "teacher-game",
+      "title": "אתה המורה",
+      "description": "בודקים מבחן של תלמיד עם עט אדום ומחפשים את הטעויות. בכל חומר שתבחרו.",
+      "icon": "🖍️",
+      "url": "teacher-game/index.html",
+      "categories": [
+        "knowledge"
+      ],
+      "grade": [
+        "third",
+        "fourth",
+        "fifth",
+        "sixth",
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
+        "eleventh",
+        "twelfth"
+      ],
+      "devices": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    },
+    {
+      "id": "detective-case",
+      "title": "תיק חקירה",
+      "description": "מישהו מסתתר, ויש רק רמזים. אוספים ראיות ומגלים מי זה. בכל חומר שתבחרו.",
+      "icon": "🔍",
+      "url": "detective-case/index.html",
+      "categories": [
+        "knowledge"
+      ],
+      "grade": [
+        "third",
+        "fourth",
+        "fifth",
+        "sixth",
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
+        "eleventh",
+        "twelfth"
+      ],
+      "devices": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    },
+    {
+      "id": "craft-table",
+      "title": "שולחן ההרכבה",
+      "description": "מרכיבים כל דבר מהחלקים שלו: סגסוגות, תרכובות, תרגילי כפל או חומר משלכם.",
+      "icon": "🛠️",
+      "url": "craft-table/index.html",
+      "categories": [
+        "knowledge"
+      ],
+      "grade": [
+        "third",
+        "fourth",
+        "fifth",
+        "sixth",
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
+        "eleventh",
+        "twelfth"
+      ],
+      "devices": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    },
+    {
+      "id": "reaction-lab",
+      "title": "מעבדת התגובות",
+      "description": "מעבדה בתלת־ממד: מפילים מתכות למים ולאוויר, מנחשים מה יקרה, ורואים את התגובה.",
+      "icon": "🧪",
+      "url": "reaction-lab/index.html",
+      "categories": [
+        "knowledge"
+      ],
+      "grade": [
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
+        "eleventh",
+        "twelfth"
+      ],
+      "devices": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
+    },
+    {
+      "id": "atom-model",
+      "title": "אטומים שמתחברים",
+      "description": "מודל תלת־ממד: מעבירים אלקטרונים ביד, רואים מי נשאר פלוס, ומחברים תרכובות.",
+      "icon": "⚛️",
+      "url": "atom-model/index.html",
+      "categories": [
+        "knowledge"
+      ],
+      "grade": [
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
+        "eleventh",
+        "twelfth"
+      ],
+      "devices": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
     }
   ]
 }

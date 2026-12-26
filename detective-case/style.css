@@ -1,0 +1,89 @@
+:root{color-scheme:light;--paper:#fbf7ec;--ink:#1d1b18;--red:#b8161b;--green:#1d6b3a;--soft:#5d564a;--yel:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:#a06a35 url(cork.jpg) center/cover fixed;color:var(--ink);font:600 18px/1.4 Assistant,Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid #1467c8;outline-offset:3px}
+bdi{unicode-bidi:isolate;direction:ltr;white-space:nowrap}
+main{position:relative;max-width:1240px;margin:auto;padding:18px 20px 120px}
+header{display:flex;align-items:center;gap:16px;background:#23272b;color:#fff;padding:10px 20px;box-shadow:0 5px 16px rgba(30,12,0,.5)}
+h1{margin:0;font:700 40px/1 Karantina,Assistant,sans-serif;white-space:nowrap}
+.prog{flex:1;display:grid;gap:4px;max-width:420px;margin-inline-start:auto;font-size:15px}
+.bar{height:10px;border-radius:5px;background:#4a5157;overflow:hidden}.bar i{display:block;height:100%;background:var(--yel);transition:width .4s}
+.sm{background:#3b4248;border:0;border-radius:6px;min-height:44px;padding:0 16px;color:#fff}.sm:hover{background:#4c555c}
+.paper{background:var(--paper);box-shadow:0 1px 1px rgba(60,25,0,.4),0 8px 16px rgba(50,20,0,.42);position:relative}
+.pin::before{content:"";position:absolute;z-index:3;top:-9px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9d95,#d1201f 45%,#7d0b0d);box-shadow:3px 7px 5px rgba(40,15,0,.5)}
+.task{display:inline-block;padding:12px 22px 14px;margin:6px 0 24px;transform:rotate(-.5deg);max-width:900px}
+.task b{display:block;font:700 34px/1.05 Karantina,Assistant,sans-serif}
+.photo{padding:12px 12px 16px;transform:rotate(1deg)}
+.photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#56686e}
+.photo p{margin:12px 6px 0;font-size:23px;line-height:1.25;font-weight:700}
+.lab{min-height:250px;padding:0 0 20px;background:linear-gradient(#2f5d62 0px,#2f5d62 44px,transparent 44px),#fdfcf7}
+.lab::after{content:"דו״ח מעבדה";position:absolute;top:8px;inset-inline-start:18px;color:#fff;font-size:18px}
+.lab p{margin:0;padding:64px 22px 0;font-size:25px;line-height:32px;font-weight:700}
+.lab svg{display:block;margin:14px auto 0;height:160px;max-width:92%}
+.card{border:0;padding:20px 10px 14px;min-height:196px;text-align:center;display:block;width:100%;transition:transform .15s}
+.card:nth-child(odd){transform:rotate(-1.2deg)}.card:nth-child(even){transform:rotate(1deg)}
+button.card:not(:disabled):hover{transform:translateY(-4px)}
+.card .n{position:absolute;top:9px;left:13px;font-size:17px;color:var(--soft)}
+.card .k{position:absolute;top:9px;right:12px;font-size:14px;color:#8b826f}
+.card .s{display:block;font:700 66px/1.1 "Frank Ruhl Libre",Georgia,serif;direction:ltr}
+.card .h{display:block;font-size:23px;font-weight:700}
+.card:disabled{cursor:default;color:inherit}.card.gone:disabled{color:#7c7362}
+.fb{margin-top:26px;padding:14px 20px;font-size:19px;line-height:1.45}
+.fb b.ok{color:var(--green);font-size:24px}.fb b.no{color:var(--red);font-size:24px}
+.fb ul{margin:6px 0 0;padding:0;list-style:none}.fb li{padding:5px 0;border-top:1px solid #ddd2ba}.fb li:first-child{border:0}
+footer{position:fixed;inset:auto 0 0;z-index:20;display:flex;justify-content:center;gap:14px;padding:12px 16px 16px;background:linear-gradient(transparent,rgba(45,18,0,.72) 55%)}
+.go{background:var(--yel);color:#221a00;border:0;border-radius:8px;min-height:56px;padding:0 34px;font-size:22px;font-weight:700;box-shadow:0 5px 0 #b48c06,0 9px 16px rgba(0,0,0,.4)}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #b48c06}
+.go.two{background:#fff;box-shadow:0 5px 0 #a99f90,0 9px 16px rgba(0,0,0,.4)}
+.go:disabled{background:#cbbf9f;color:#6b624c;box-shadow:none;cursor:default}
+.B{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:34px;align-items:start}
+.evs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}
+.ev{border:0;padding:10px 10px 12px;text-align:right;width:100%;display:block;min-height:150px}
+.ev:nth-child(odd){transform:rotate(-.8deg)}.ev:nth-child(even){transform:rotate(.7deg)}
+.ev img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:8px}
+.ev .t{display:block;font-size:19px;line-height:1.28;font-weight:700;padding:0 4px}
+.ev.note{padding:0 0 12px;background:linear-gradient(#2f5d62 0px,#2f5d62 16px,#fdfcf7 16px)}.ev.note .t{padding:30px 14px 0;font-size:20px}
+.ev .why{display:block;font-size:16px;line-height:1.35;color:var(--soft);padding:6px 4px 0}.ev.note .why{padding:6px 14px 0}
+.ev.sel{background-color:#ffe1dc;outline:4px solid var(--red)}
+.ev.bad .why{color:var(--red);font-weight:700}
+.ev:disabled{color:inherit;cursor:default}
+.ev .tag{display:inline-block;margin:8px 4px 0;font-size:16px;padding:1px 10px;border-radius:4px;background:var(--green);color:#fff}.ev.note .tag{margin-inline-start:14px}.ev .tag.r{background:var(--red)}
+.C{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:28px;align-items:start}
+.stack{display:grid;gap:20px;order:2}
+.tools{display:flex;align-items:center;gap:8px;margin:0 6px 10px;flex-wrap:wrap}.tool{min-height:44px;padding:0 20px;border:2px solid #3a352c;background:#fffdf6;border-radius:7px;font-weight:700}.tool.on{background:#23272b;color:#fff}#left{margin-inline-start:auto;font-size:19px}
+.tip{margin:10px 8px 0;font-size:15px;color:var(--soft)}
+.photo em{font-style:normal;display:block;font-size:17px;color:var(--red)}
+.files{list-style:none;margin:0;padding:6px 14px}.files li{display:flex;gap:10px;padding:8px 0;border-top:1px solid #ddd2ba;font-size:16.5px;line-height:1.3}.files li:first-child{border:0}.files b{color:var(--red);flex:none;min-width:14px}.files small{display:block;font-size:15px;color:var(--soft);margin-top:2px}.files li.bad{background:#fbdfda}
+.grid .num{cursor:pointer;border-radius:4px;min-height:26px}.grid .num:hover{background:#ffe9a0;color:#000}dialog .num{pointer-events:none}.stack .ev{min-height:0}
+.tbl{padding:16px 14px 18px;order:1}
+.grid{direction:ltr;display:grid;grid-template-columns:22px repeat(10,minmax(0,1fr));gap:4px}
+.grid span{display:grid;place-items:center;font-size:16px;color:var(--soft)}
+.cell{border:1.5px solid #3a352c;background:#fffdf6;padding:3px 1px 5px;min-height:68px;text-align:center;line-height:1.1;border-radius:2px}
+.cell i{display:block;font:600 13px/1 Assistant,sans-serif;color:var(--soft);text-align:left;padding-left:4px}
+.cell b{display:block;font:700 25px/1.05 "Frank Ruhl Libre",Georgia,serif}
+.cell u{display:block;text-decoration:none;font-size:13.5px;direction:rtl;letter-spacing:-.2px}
+button.cell:not(.out):not(:disabled):hover{background-color:#fff0b3}
+.cell.out{background:linear-gradient(to top right,transparent 47%,#b8161b 47%,#b8161b 53%,transparent 53%),linear-gradient(to bottom right,transparent 47%,#b8161b 47%,#b8161b 53%,transparent 53%),#cfc5ae;color:#6d6453;border-color:#8b826f}.grid{user-select:none;-webkit-user-select:none}
+.cell.pick{background:var(--yel);outline:3px solid #221a00}
+.cell.was{background:#f2b7b0;outline:4px solid var(--red)}.cell.sol{background:#a9dcb5;outline:4px solid var(--green)}
+.other{grid-column:4/6;align-self:end;font-size:13.5px!important;text-align:center;line-height:1.1}
+dialog{border:0;padding:20px;max-width:min(860px,96vw);background:var(--paper);box-shadow:0 20px 60px rgba(0,0,0,.6)}dialog::backdrop{background:rgba(30,12,0,.6)}
+#ask{width:min(440px,94vw);padding:24px}#ask h2{font:700 36px/1 Karantina,Assistant,sans-serif;margin:0 0 16px}.opt{display:block;width:100%;text-align:right;background:#fffdf6;border:2px solid #3a352c;border-radius:8px;padding:12px 16px;margin-bottom:12px;font-size:16px}.opt b{display:block;font-size:20px}.opt:hover{background:#fff0b3}
+dialog .cell{min-height:62px}
+.end{padding:26px 30px;max-width:760px;margin:20px auto}.end h2{font:700 54px/1 Karantina,Assistant,sans-serif;margin:0 0 10px}
+.end ul{padding-inline-start:22px;margin:8px 0 0}
+@media(max-width:900px){.photo p{font-size:20px}.lab p{font-size:21px}.evs{grid-template-columns:repeat(2,minmax(0,1fr))}.B{grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:20px}.C{grid-template-columns:minmax(0,1fr)}.stack{order:0;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.lab{min-height:0}.lab svg{height:120px}.card{min-height:168px}.card .s{font-size:54px}}
+@media(max-width:600px){body{font-size:17px}main{padding:14px 16px 110px}header{padding:8px 14px;gap:10px;flex-wrap:wrap}h1{font-size:32px}.prog{order:3;flex-basis:100%;max-width:none}#tb{margin-inline-start:auto}.sm{padding:0 10px;font-size:15px}.task b{font-size:28px}.B,.stack{grid-template-columns:minmax(0,1fr)}.photo{display:grid;grid-template-columns:45% 1fr;padding:8px;align-items:center}.photo p{font-size:18px;margin:0 10px}.lab{display:block;padding:0 0 14px}.lab p{padding-top:56px;font-size:19px;margin:0}.card{min-height:0;padding-bottom:8px}.card .s{font-size:44px}.ev .t{font-size:17px}footer{gap:8px;padding:10px 8px 12px}.go{padding:0 14px;font-size:17px}.tbl{padding:10px 6px}.grid{gap:2px;grid-template-columns:18px repeat(10,minmax(0,1fr))}.cell{min-height:50px;border-width:1px}.cell b{font-size:18px}.cell u{display:none}.cell i{padding-left:2px}.other{font-size:13px!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px}
+.cell.own{min-height:58px;padding:8px 6px;font-size:17px;font-weight:700;line-height:1.15;overflow-wrap:anywhere;display:grid;place-items:center}
+.grp{margin:12px 2px 6px;font-size:17px}.card .h.own{font-size:28px;line-height:1.15;padding:34px 4px 0;overflow-wrap:anywhere}
+em.not{font-style:normal;color:var(--red)}.photo em.not{display:inline;font-size:inherit}
+.kst{background:url(cork.jpg) center/cover fixed;--ks-card:#fffdf6;--ks-ink:#1d1b18;--ks-soft:#5d564a;--ks-accent:#23272b;--ks-accent-ink:#ffd84a;--ks-line:#c9bda3;--ks-radius:3px;--ks-chip:7px;--ks-font:Assistant,Arial,sans-serif;--ks-head:Karantina,Assistant,sans-serif;--ks-foot:#fbf7ec}
+.kst-in{background:var(--paper);box-shadow:0 8px 16px rgba(50,20,0,.42);margin:26px auto 120px;padding:20px 40px 36px}.kst h1{font-size:clamp(54px,9vw,84px)}
+@media(max-width:760px){.kst-in{margin:0 0 130px;padding:12px 16px 30px}}
+@media(max-width:600px){.mine{grid-template-columns:repeat(3,minmax(0,1fr))}.cell.own{font-size:15px;min-height:50px}header .sm{flex:1}}
+.mineown .lab::after{content:"דו״ח חקירה"}

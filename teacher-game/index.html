@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אתה המורה</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=David+Libre:wght@400;700&family=Gveret+Levin&family=Playpen+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../shared/kidlearn-study.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/kidlearn-analytics.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.5"/></filter></svg>
+<main class="desk">
+ <div class="exam">
+  <details class="pt" id="pt"><summary>הטבלה המחזורית</summary><div class="wide"><div class="grid" id="grid"></div></div></details>
+  <img class="biro" src="pen.png" alt="" width="640" height="300">
+  <aside class="note tip"><strong>אתה המורה</strong>לוחצים על מה שלא נכון, וכותבים מה כן. הכול נכון? מסמנים ✓.</aside>
+  <div class="paper pile"><div class="paper sheet">
+   <span class="staple"></span>
+   <header>
+    <div><h1 id="title"></h1><p class="who">שם התלמיד/ה: <span class="pen" id="name"></span></p><p class="rules">ענו על כל השאלות. לכל שאלה <span id="pts">5</span> נקודות. בהצלחה!</p></div>
+    <div class="top red" id="top"></div>
+   </header>
+   <ol id="list"></ol>
+   <div class="grade" id="grade"></div>
+  </div></div>
+ </div>
+ <div class="end" id="end" aria-live="polite"></div>
+ <p class="small">התלמידים מומצאים. <button type="button" id="reset">מבחן חדש</button><button type="button" id="other">חומר אחר</button></p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../shared/kidlearn-firebase-config.js"></script>
+<script src="../shared/kidlearn-cloud.js"></script>
+<script>if (window.firebase) KidLearn.init();</script>
+<script src="../shared/kidlearn-wallet.js"></script>
+<script src="../shared/study-materials.js"></script>
+<script src="../shared/kidlearn-study.js"></script>
+<script src="science.js"></script>
+<script src="game.js"></script>
+<script src="../effects/gamepad-ui.js"></script>
+</body>
+</html>

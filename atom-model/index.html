@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>אטומים שמתחברים</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kidlearn-study.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/kidlearn-analytics.js"></script>
+<script type="importmap">{"imports":{"three":"../reaction-lab/vendor/three.module.min.js","three/addons/":"../reaction-lab/vendor/addons/"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-label="אטומים בתלת־ממד"></canvas>
+<div id="labs"></div>
+<nav id="bar"><button type="button" id="mn">הגדרות</button><label>מתכת<select id="sm"></select></label><label>אל־מתכת<select id="sx"></select></label></nav>
+<section id="panel" aria-live="polite"><h1 id="t"></h1><p id="y"></p><div id="opts"></div><div class="row"><button type="button" id="go"></button><button type="button" id="nx">זוג אחר</button></div></section>
+<div id="load">המודל לא נטען. הוא צריך תלת־ממד. נסו לרענן. <a href="../index.html">חזרה ל-KidLearn</a></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../shared/kidlearn-firebase-config.js"></script>
+<script src="../shared/kidlearn-cloud.js"></script>
+<script>if (window.firebase) KidLearn.init();</script>
+<script src="../shared/kidlearn-wallet.js"></script>
+<script src="../shared/study-materials.js"></script>
+<script src="../shared/kidlearn-study.js"></script>
+<script type="module" src="model.js"></script>
+<script src="../effects/gamepad-ui.js"></script>
+</body>
+</html>

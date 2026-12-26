@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>זיק והמגדל</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kidlearn-study.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/kidlearn-analytics.js"></script>
+</head>
+<body>
+<svg id="g" viewBox="0 0 1000 625" xmlns="http://www.w3.org/2000/svg" direction="rtl"></svg>
+<div id="pad" hidden>
+  <div id="p-top"><span id="p-hud"></span><button type="button" id="p-table">טבלה</button><button type="button" id="p-exit">יציאה</button></div>
+  <div id="p-q"></div><div id="p-note" role="status"></div><div id="p-ans"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../shared/kidlearn-firebase-config.js"></script>
+<script src="../shared/kidlearn-cloud.js"></script>
+<script>if (window.firebase) KidLearn.init();</script>
+<script src="../shared/kidlearn-wallet.js"></script>
+<script src="../shared/study-materials.js"></script>
+<script src="../shared/kidlearn-study.js"></script>
+<script src="game.js"></script>
+<script src="../effects/gamepad-ui.js"></script>
+</body>
+</html>

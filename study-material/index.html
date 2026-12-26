@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>החומר שלי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/kidlearn-analytics.js"></script>
+</head>
+<body>
+<main>
+  <a class="back" id="back" href="../index.html" data-gamepad-back>← חזרה</a>
+  <h1 id="ttl">חומר חדש</h1>
+  <p class="sub">כותבים את החומר פעם אחת, ומשחקים בו בכל משחקי הלימוד.</p>
+
+  <section class="who">
+    <label>איך קוראים לחומר?<input id="name" maxlength="50" placeholder="למשל: תנ״ך, שופטים" autocomplete="off"></label>
+    <div class="icons" id="icons" role="group" aria-label="סמל"></div>
+  </section>
+
+  <section class="ways">
+    <div class="way claude">
+      <h2>הכי מהר: לבקש מ-Claude</h2>
+      <ol><li>מעתיקים את הבקשה.</li><li>שולחים אותה ל-Claude יחד עם החומר: קובץ, תמונה או סיכום.</li><li>מדביקים כאן למטה את מה שהוא ענה.</li></ol>
+      <button type="button" class="main" id="ask">להעתיק את הבקשה</button>
+    </div>
+    <form class="way" id="quick">
+      <h2>להוסיף שאלה אחת</h2>
+      <label>שאלה<input id="q" maxlength="220" autocomplete="off"></label>
+      <label>התשובה הנכונה<input id="a" maxlength="120" autocomplete="off"></label>
+      <label>תשובות שגויות <small>לא חובה, עם / ביניהן</small><input id="w" maxlength="240" autocomplete="off"></label>
+      <button type="submit">להוסיף לרשימה</button>
+    </form>
+  </section>
+
+  <section class="edit">
+    <div>
+      <h2><label for="text">החומר</label></h2>
+      <textarea id="text" spellcheck="false" placeholder="# נושא&#10;שאלה = תשובה"></textarea>
+      <details open><summary>איך כותבים</summary>
+        <dl>
+          <dt># נושא</dt><dd>פותח נושא חדש. כל מה שמתחתיו שייך אליו.</dd>
+          <dt>שאלה = תשובה</dt><dd>מספיק לכל המשחקים עם שאלות. תשובות שגויות ייבחרו לבד.</dd>
+          <dt>שאלה = תשובה / שגויה / שגויה ! הסבר</dt><dd>אם רוצים לבחור את הטעויות ולהוסיף הסבר.</dd>
+          <dt>דבר: סימן, סימן, סימן</dt><dd>בשביל תיק החקירה. סימן שלא כתוב אצל דבר נחשב לא נכון לגביו. לא בטוחים? מוסיפים ? אחרי הסימן.</dd>
+          <dt>דבר = חלק + חלק</dt><dd>בשביל שולחן ההרכבה.</dd>
+        </dl>
+        <p>אפשר גם להדביק שתי עמודות מגיליון: שאלה ותשובה.</p>
+      </details>
+    </div>
+    <aside aria-live="polite">
+      <h2>מה הבנו</h2>
+      <div id="sum"></div>
+      <div id="bad"></div>
+      <ul id="games"></ul>
+      <div id="list"></div>
+    </aside>
+  </section>
+  <div class="foot"><button type="button" class="main" id="save">שמירה</button><button type="button" id="share">להעתיק קישור לחומר</button><button type="button" id="del" hidden>מחיקה</button><span id="msg" role="status"></span></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../shared/kidlearn-firebase-config.js"></script>
+<script src="../shared/kidlearn-cloud.js"></script>
+<script>if (window.firebase) KidLearn.init();</script>
+<script src="../shared/study-materials.js"></script>
+<script src="../shared/kidlearn-study.js"></script>
+<script src="app.js"></script>
+<script src="../effects/gamepad-ui.js"></script>
+</body>
+</html>

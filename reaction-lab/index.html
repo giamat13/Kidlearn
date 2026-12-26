@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מעבדת התגובות</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kidlearn-study.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/kidlearn-analytics.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-label="שולחן מעבדה בתלת־ממד"></canvas><div id="labs"></div><div id="veil"></div>
+<div id="bar2"><button id="mn">הגדרות</button><button id="own">לבחור ניסוי לבד</button><button id="tbl">הטבלה</button><button id="back" hidden>חזרה לסבב</button><button id="snd">קול פועל</button></div>
+<main id="panel"><div id="top"><span id="prog"></span><div id="track"><div id="bar"></div></div></div>
+<h1 id="t">מעבדת התגובות</h1><div id="opts"></div>
+<section id="res" hidden aria-live="polite"><div id="v"></div><div id="r"></div><p id="said"></p><p id="y"></p><canvas id="ac" hidden></canvas><p id="x"></p>
+<button id="next">הניסוי הבא</button><div class="row" style="margin-top:9px"><button id="replay">לראות שוב</button><button id="slow">הילוך איטי</button></div></section></main>
+<p id="note">סימולציה ללימוד בלבד. אלה חומרים מסוכנים, לא מנסים את זה באמת.<br>אפשר לסובב ולהתקרב עם העכבר.</p>
+<div id="end" class="sheet" hidden><div><h2 id="eh"></h2><div id="el"></div><div class="row"><button id="again" class="go">לתרגל רק את אלה</button><button id="more" class="go">סבב חדש</button></div></div></div>
+<div id="pick" class="sheet" hidden><div role="dialog" aria-label="בחירת ניסוי"><h2>איזה יסוד?</h2><div id="cols"></div><div id="chips"></div><button id="pc">סגור</button></div></div>
+<div id="table" class="sheet" hidden><div role="dialog" aria-label="הטבלה המחזורית"><header><h2>הטבלה המחזורית</h2><button id="tc">סגור</button></header><div id="tg" dir="ltr"></div></div></div>
+<div id="load">מכינים את המעבדה…</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../shared/kidlearn-firebase-config.js"></script>
+<script src="../shared/kidlearn-cloud.js"></script>
+<script>if (window.firebase) KidLearn.init();</script>
+<script src="../shared/kidlearn-wallet.js"></script>
+<script src="../shared/study-materials.js"></script>
+<script src="../shared/kidlearn-study.js"></script>
+<script>
+window.LAB_FAIL = 'המעבדה לא נטענה. היא צריכה תלת־ממד. נסו לרענן. <a href="../index.html">חזרה ל-KidLearn</a>';
+addEventListener('error', () => { const l = document.getElementById('load'); if (l && !document.querySelector('.kst')) l.innerHTML = window.LAB_FAIL; }, true);
+</script>
+<script src="assets.js"></script>
+<script type="module" src="lab.js"></script>
+<script src="../effects/gamepad-ui.js"></script>
+</body>
+</html>

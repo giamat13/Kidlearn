@@ -1,0 +1,44 @@
+/* מסך הפתיחה של משחקי הלימוד. כל משחק צובע אותו עם המשתנים שלמטה */
+.kst{--b:var(--ks-bg,#fff8f9);--c:var(--ks-card,#fff);--i:var(--ks-ink,#2b2333);--s:var(--ks-soft,#6a6076);--a:var(--ks-accent,#5b21b6);--ai:var(--ks-accent-ink,#fff);--l:var(--ks-line,#d9cfe6);--r:var(--ks-radius,14px);
+  position:fixed;inset:0;z-index:9000;overflow:auto;background:var(--b);color:var(--i);font:500 17px/1.45 var(--ks-font,'Varela Round',Arial,sans-serif);text-align:right}
+.kst *{box-sizing:border-box;min-width:0}
+.kst-in{max-width:980px;margin:auto;padding:18px 20px 120px}
+.kst header{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:15px;flex-wrap:wrap;border:0;padding:0;margin:0;background:none;box-shadow:none;min-height:0;color:inherit}
+.kst a{color:inherit}
+.kst-back{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.kst-user{color:var(--s)}
+.kst h1{font:800 clamp(34px,6vw,52px)/1.1 var(--ks-head,var(--ks-font,'Varela Round',Arial,sans-serif));margin:14px 0 6px;color:var(--ks-title,var(--i));white-space:normal;text-align:right}
+.kst-sub{margin:0;font-size:19px;color:var(--s);max-width:62ch}
+.kst h2{font:700 21px/1.3 var(--ks-font,'Varela Round',Arial,sans-serif);margin:30px 0 12px;display:flex;align-items:center;gap:12px;color:var(--i)}
+.kst button{font:inherit;color:inherit;cursor:pointer;margin:0;box-shadow:none;text-shadow:none}
+.kst button:focus-visible,.kst a:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+.kst-all{border:0;background:none;min-height:36px;padding:4px 6px!important;text-decoration:underline;font-size:15px!important;color:var(--s)!important}
+.kst-mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.kst-mat{position:relative;display:flex}
+.kst-mat>button,.kst-new{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;align-content:center;width:100%;min-height:96px;padding:14px;text-align:right;background:var(--c);border:2px solid var(--l);border-radius:var(--r);text-decoration:none}
+.kst-mat i,.kst-new i{font-style:normal;font-size:32px;line-height:1;grid-row:1/3}
+.kst-mat b{font-size:18px;line-height:1.2;align-self:end;overflow-wrap:anywhere}
+.kst-mat small{font-size:14px;line-height:1.3;color:var(--s);align-self:start}
+.kst-mat:not(.no)>button:hover,.kst-new:hover{border-color:var(--a)}
+.kst-mat.on>button{border-color:var(--a);box-shadow:inset 0 0 0 2px var(--a)}
+.kst-mat.no>button{cursor:default;border-style:dashed;background:none}
+.kst-mat.no b,.kst-mat.no i{opacity:.6}
+.kst-mat>a:not(.kst-new){position:absolute;top:4px;left:10px;font-size:14px;padding:6px 2px}
+.kst-mat:has(>a:not(.kst-new))>button{padding-top:30px}
+.kst-new{border-style:dashed}
+.kst-chips{display:flex;flex-wrap:wrap;gap:9px}
+.kst-chips button,.kst-seg button{min-height:44px;padding:8px 16px;border:2px solid var(--l);background:var(--c);border-radius:var(--ks-chip,22px)}
+.kst-chips button[aria-pressed=true],.kst-seg button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:var(--ai);font-weight:700}
+.kst-chips button[aria-pressed=false]{color:var(--s)}
+.kst-opts{display:flex;flex-wrap:wrap;gap:16px 34px}
+.kst fieldset{border:0;margin:0;padding:0}.kst legend{padding:0;margin-bottom:7px;font-size:16px;color:var(--s)}
+.kst-seg{display:flex;flex-wrap:wrap;gap:6px}
+.kst-go{position:fixed;z-index:2;inset:auto 0 0;display:flex;justify-content:center;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:12px 16px 14px;background:var(--ks-foot,var(--c));border-top:1px solid var(--l)}
+.kst-go button{min-height:54px;padding:8px 38px;font-size:21px;font-weight:800;border:2px solid var(--a);border-radius:var(--ks-chip,27px);background:var(--a);color:var(--ai)}
+.kst-go button:disabled{opacity:.45;cursor:default}
+.kst-go #kst-res{background:none;color:var(--i);font-size:17px;padding:8px 20px}
+.kst-go span{font-size:16px}
+body:not(.kst-open):not(.kst-money) #klw-badge{display:none}
+body.kst-open #klw-badge{bottom:auto;top:12px;right:50%;transform:translateX(50%)}
+@media(max-width:760px){body.kst-open #klw-badge{display:none}.kst-in{padding:10px 14px 150px}.kst-mats{grid-template-columns:1fr 1fr}.kst-mat>button,.kst-new{grid-template-columns:1fr;padding:12px;align-content:start}.kst-mat i,.kst-new i{grid-row:auto;font-size:26px}.kst-mat b{font-size:16px}.kst h2{margin-top:24px}.kst-go button{padding:8px 26px}}
+@media(prefers-reduced-motion:reduce){.kst *{transition:none!important}}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>תיק חקירה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/kidlearn-study.css">
+<link rel="stylesheet" href="style.css">
+<script src="../shared/kidlearn-analytics.js"></script>
+</head>
+<body>
+<header><h1 id="ttl">תיק 1</h1><button class="sm" id="tb">הטבלה המחזורית</button><button class="sm" id="mt">חומר אחר</button><button class="sm" id="rs">להתחיל מחדש</button><div class="prog"><span id="pt"></span><div class="bar"><i id="pb"></i></div></div></header>
+<main id="m"></main>
+<footer id="f"></footer>
+<dialog id="ask" aria-labelledby="ask-t"><h2 id="ask-t">מה להתחיל מחדש?</h2><button class="opt" id="r-case"><b>רק את התיק הזה</b>אותן ראיות, בלי הסימונים.</button><button class="opt" id="r-all"><b>את כל המשחק</b>חוזרים לתיק 1, וכל מה שסגרתם בחומר הזה נמחק.</button><button class="sm" id="r-no">ביטול</button></dialog>
+<dialog id="dlg" aria-label="הטבלה המחזורית"></dialog>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="../shared/kidlearn-firebase-config.js"></script>
+<script src="../shared/kidlearn-cloud.js"></script>
+<script>if (window.firebase) KidLearn.init();</script>
+<script src="../shared/kidlearn-wallet.js"></script>
+<script src="../shared/study-materials.js"></script>
+<script src="../shared/kidlearn-study.js"></script>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+<script src="../effects/gamepad-ui.js"></script>
+</body>
+</html>
