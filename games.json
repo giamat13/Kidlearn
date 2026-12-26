@@ -1025,6 +1025,32 @@
       ],
       "requiresExtension": true,
       "minExtensionVersion": "1.5.0"
+    },
+    {
+      "id": "tanakh-sim",
+      "title": "סימולציות תנ\"ך",
+      "description": "נכנסים לתוך סיפורי שאול ודוד: סימולציות תלת-ממד וקומיקס מספר שמואל.",
+      "icon": "📜",
+      "url": "tanakh-sim/index.html",
+      "categories": [
+        "knowledge"
+      ],
+      "grade": [
+        "fourth",
+        "fifth",
+        "sixth",
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
+        "eleventh",
+        "twelfth"
+      ],
+      "devices": [
+        "mobile",
+        "tablet",
+        "desktop"
+      ]
     }
   ]
 }
