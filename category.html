@@ -151,6 +151,7 @@
         }
     </style>
 <script src="shared/kidlearn-analytics.js"></script>
+<script src="shared/kidlearn-icon.js"></script>
 </head>
 <body>
     <div class="container">
@@ -203,7 +204,7 @@
             card.className = 'app-card';
             card.target = item.url.startsWith('http') ? '_blank' : '_self';
             card.innerHTML = `
-                <span class="app-icon">${item.icon}</span>
+                <span class="app-icon">${KidLearnIcon.html(item.icon)}</span>
                 <div class="app-title">${item.title}</div>
                 <div class="app-description">${item.description}</div>
             `;

@@ -444,6 +444,7 @@
         }
     </style>
 <script src="shared/kidlearn-analytics.js"></script>
+<script src="shared/kidlearn-icon.js"></script>
 </head>
 <body>
     <!-- Background decorations: purely visual -->
@@ -818,7 +819,7 @@
                 window.location.href = `category.html?category=${category.id}`;
             };
             card.innerHTML = `
-                <span class="category-icon">${category.icon}</span>
+                <span class="category-icon">${KidLearnIcon.html(category.icon)}</span>
                 <div class="category-title">${category.title}</div>
                 <div class="category-subtitle">${category.subtitle}</div>
                 <span class="category-count">${visibleCount} כלי${visibleCount === 1 ? '' : 'ים'}</span>
@@ -964,7 +965,7 @@
                 resultsEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px;">${
                     matches.map(item => `
                         <a href="${item.url}" style="background:#fff;border-radius:20px;padding:30px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.1);border-top:4px solid #FF6B9D;text-decoration:none;color:inherit;display:block;transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform=''" ${item.url.startsWith('http')?'target="_blank"':''}>
-                            <span style="font-size:50px;display:block;margin-bottom:12px;">${item.icon}</span>
+                            <span style="font-size:50px;display:block;margin-bottom:12px;">${KidLearnIcon.html(item.icon)}</span>
                             <div style="font-size:1.3rem;font-weight:700;color:#333;margin-bottom:8px;">${item.title}</div>
                             <div style="font-size:0.9rem;color:#888;">${item.description}</div>
                         </a>`
