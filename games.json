@@ -375,9 +375,9 @@
     {
       "id": "ir-hamisparim-series",
       "title": "עיר המספרים",
-      "description": "סדרת הרפתקאות בחשבון מכאן חינוכית. נפתחת באתר של כאן.",
+      "description": "סדרת הרפתקאות בחשבון מכאן חינוכית, שתי עונות.",
       "icon": "icons/ir-hamisparim.svg",
-      "url": "https://www.kan.org.il/kids/content/kids/ktantanim-main/p-11101/s1/",
+      "url": "series/index.html?config=data/ir-hamisparim-series.json",
       "categories": [
         "media"
       ],
